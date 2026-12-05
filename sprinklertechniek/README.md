@@ -3,7 +3,10 @@
 Lokale webapplicatie (draait op `http://localhost:8080`) voor:
 
 - **Planning** van afspraken bij klanten (maandkalender + lijst, per monteur te filteren, kleur per soort afspraak)
-- **Klanten & objecten** met installatiegegevens, aanwezige componenten en kleppenstations
+- **Klanten & objecten** met installatiegegevens en een **componentenlijst per stuk**: elk component uit
+  TB 80 Bijlage 3 (alarmkleppen nat/droog/pre-action/deluge, pompsets, reservoirs, afsluiters, schuim, watermist,
+  blusmonitoren …) kies je met een **aantal**, en elk exemplaar krijgt een eigen **referentie en locatie**
+  (bv. *Natte alarmklep 1, Hal 1*), type en aantal sprinklers
 - **Rapport van Onderhoud** volgens **TB 80-2025 Bijlage 3 (normatief)**, in de verplichte volgorde:
   - *Deel A — Algemeen*: 1 locatie, 2 algemeen (productcertificatie, uitgevoerd onderhoud, onderaannemers),
     3 uitgangspunten/basisinformatie, 4 uitsluitingen, 5 aandachtspunten (brand sinds vorig onderhoud),
@@ -11,7 +14,9 @@ Lokale webapplicatie (draait op `http://localhost:8080`) voor:
     9 acties eigenaar, 10 opmerkingen, 11 verklaring + ondertekening
   - *Deel B — Onderhoudsmatrix*: meerjaarlijkse taken uit hoofdstuk 8 met "laatst onderhouden" en "uiterlijk volgende"
   - *Deel C — Registratiebladen*: alle 59 registratiebladen (563 punten) letterlijk uit Bijlage 3, alleen voor de
-    componenten die het object heeft; per alarmklep een eigen blad; metingen met vereiste én gemeten waarde
+    componenten die het object heeft; **per component-exemplaar een eigen blad** (bv. *Natte alarmklep — Natte alarmklep 1, Hal 1*)
+    en eigen regels in de onderhoudsmatrix; metingen met vereiste én gemeten waarde. Componenten kun je ook in het
+    rapport zelf toevoegen, verwijderen of hernoemen: de bladen en matrix werken direct mee, ingevulde gegevens blijven staan
   - (twee)wekelijkse test en controle (hoofdstuk 6/8), jaarlijks en meerjaarlijks onderhoud
 - **Vervaldatum-bewaking** (TB 80 §7.2): waarschuwing bij onderhoud meer dan 2 maanden na de vervaldatum;
   bij "Afronden" schuift de vervaldatum door en wordt de matrix bij het object opgeslagen
@@ -20,8 +25,8 @@ Lokale webapplicatie (draait op `http://localhost:8080`) voor:
   de bestandsnaam wordt automatisch `Rapport van Onderhoud RvO-2026-001 - Klantnaam.pdf`.
 
 Alles is aanpasbaar via **Instellingen**: bedrijfsgegevens, logo, huisstijlkleur (standaard donkerrood),
-rapportteksten en verklaringen, alle registratiebladen, de onderhoudsmatrix, onderhoudstypen, intervallen,
-componenten, kleptypen, gebreken-categorieën, eindoordelen, monteurs, soorten afspraken en statussen.
+rapportteksten en verklaringen, alle registratiebladen (incl. eigen componenttypen), de onderhoudsmatrix, onderhoudstypen,
+intervallen, gebreken-categorieën, eindoordelen, monteurs, soorten afspraken en statussen.
 
 ## Starten
 

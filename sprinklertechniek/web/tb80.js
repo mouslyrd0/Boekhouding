@@ -6,9 +6,10 @@ const TB80_REGISTRATIEBLADEN = [
 "id": "b13",
 "nr": "13",
 "titel": "Drinkwateraansluiting",
+"kort": "Drinkwateraansluiting",
+"soort": "component",
 "groep": "Watervoorziening – watervoorraad",
 "comp": "dwl",
-"perKlep": false,
 "notitie": "",
 "items": [
 {
@@ -105,9 +106,10 @@ const TB80_REGISTRATIEBLADEN = [
 "id": "b14",
 "nr": "14",
 "titel": "Waterreservoir (tank, reservoir, kelder)",
+"kort": "Waterreservoir",
+"soort": "component",
 "groep": "Watervoorziening – watervoorraad",
 "comp": "reservoir",
-"perKlep": false,
 "notitie": "",
 "items": [
 {
@@ -228,9 +230,10 @@ const TB80_REGISTRATIEBLADEN = [
 "id": "b15",
 "nr": "15",
 "titel": "Open water",
+"kort": "Open water",
+"soort": "component",
 "groep": "Watervoorziening – watervoorraad",
 "comp": "openwater",
-"perKlep": false,
 "notitie": "",
 "items": [
 {
@@ -335,9 +338,10 @@ const TB80_REGISTRATIEBLADEN = [
 "id": "b16",
 "nr": "16",
 "titel": "Bassin",
+"kort": "Bassin",
+"soort": "component",
 "groep": "Watervoorziening – watervoorraad",
 "comp": "bassin",
-"perKlep": false,
 "notitie": "",
 "items": [
 {
@@ -458,9 +462,10 @@ const TB80_REGISTRATIEBLADEN = [
 "id": "b17",
 "nr": "17",
 "titel": "Druktank",
+"kort": "Druktank",
+"soort": "component",
 "groep": "Watervoorziening – watervoorraad",
 "comp": "druktank",
-"perKlep": false,
 "notitie": "",
 "items": [
 {
@@ -533,9 +538,10 @@ const TB80_REGISTRATIEBLADEN = [
 "id": "b18",
 "nr": "18",
 "titel": "Dieselmotor gedreven pompset (geldt ook voor de noodstroom-aggregaat)",
+"kort": "Dieselpompset",
+"soort": "component",
 "groep": "Watervoorziening – pompen & pompkamer",
 "comp": "diesel,nsa",
-"perKlep": false,
 "notitie": "",
 "items": [
 {
@@ -1008,9 +1014,10 @@ const TB80_REGISTRATIEBLADEN = [
 "id": "b19",
 "nr": "19",
 "titel": "Elektromotor gedreven pompset",
+"kort": "Elektropompset",
+"soort": "component",
 "groep": "Watervoorziening – pompen & pompkamer",
 "comp": "elektro",
-"perKlep": false,
 "notitie": "",
 "items": [
 {
@@ -1251,9 +1258,10 @@ const TB80_REGISTRATIEBLADEN = [
 "id": "b20",
 "nr": "20",
 "titel": "Onderwaterpomp (inclusief motor)",
+"kort": "Onderwaterpomp",
+"soort": "component",
 "groep": "Watervoorziening – pompen & pompkamer",
 "comp": "onderwater",
-"perKlep": false,
 "notitie": "",
 "items": [
 {
@@ -1430,9 +1438,10 @@ const TB80_REGISTRATIEBLADEN = [
 "id": "b21",
 "nr": "21",
 "titel": "Bronpomp",
+"kort": "Bronpomp",
+"soort": "component",
 "groep": "Watervoorziening – pompen & pompkamer",
 "comp": "bron",
-"perKlep": false,
 "notitie": "",
 "items": [
 {
@@ -1481,9 +1490,10 @@ const TB80_REGISTRATIEBLADEN = [
 "id": "b22",
 "nr": "22",
 "titel": "Drukregelklep/ Overdrukklep/ Overstortklep",
+"kort": "Drukregelklep",
+"soort": "component",
 "groep": "Watervoorziening – pompen & pompkamer",
 "comp": "drukregel",
-"perKlep": false,
 "notitie": "",
 "items": [
 {
@@ -1532,9 +1542,10 @@ const TB80_REGISTRATIEBLADEN = [
 "id": "b23",
 "nr": "23",
 "titel": "Jockeypomp",
+"kort": "Jockeypomp",
+"soort": "component",
 "groep": "Watervoorziening – pompen & pompkamer",
 "comp": "jockey",
-"perKlep": false,
 "notitie": "",
 "items": [
 {
@@ -1639,9 +1650,10 @@ const TB80_REGISTRATIEBLADEN = [
 "id": "b24",
 "nr": "24",
 "titel": "Vuilwaterpomp",
+"kort": "Vuilwaterpomp",
+"soort": "component",
 "groep": "Watervoorziening – pompen & pompkamer",
 "comp": "vuilwater",
-"perKlep": false,
 "notitie": "",
 "items": [
 {
@@ -1682,9 +1694,10 @@ const TB80_REGISTRATIEBLADEN = [
 "id": "b25",
 "nr": "25",
 "titel": "Vuilwaterput/bak/ tank",
+"kort": "Vuilwaterput",
+"soort": "component",
 "groep": "Watervoorziening – pompen & pompkamer",
 "comp": "vuilwater",
-"perKlep": false,
 "notitie": "",
 "items": [
 {
@@ -1717,9 +1730,10 @@ const TB80_REGISTRATIEBLADEN = [
 "id": "b26",
 "nr": "26",
 "titel": "Vulinrichting van de vultank (primingtank)",
+"kort": "Vulinrichting",
+"soort": "component",
 "groep": "Watervoorziening – pompen & pompkamer",
 "comp": "priming",
-"perKlep": false,
 "notitie": "",
 "items": [
 {
@@ -1784,9 +1798,10 @@ const TB80_REGISTRATIEBLADEN = [
 "id": "b27",
 "nr": "27",
 "titel": "Flowmeter",
+"kort": "Flowmeter",
+"soort": "component",
 "groep": "Watervoorziening – pompen & pompkamer",
 "comp": "flowmeter",
-"perKlep": false,
 "notitie": "",
 "items": [
 {
@@ -1827,9 +1842,10 @@ const TB80_REGISTRATIEBLADEN = [
 "id": "b28",
 "nr": "28",
 "titel": "Hoofdafsluiters pompkamer en sectie afsluiters",
+"kort": "Afsluiter",
+"soort": "component",
 "groep": "Watervoorziening – pompen & pompkamer",
-"comp": "",
-"perKlep": false,
+"comp": "afsluiters",
 "notitie": "",
 "items": [
 {
@@ -1886,9 +1902,10 @@ const TB80_REGISTRATIEBLADEN = [
 "id": "b29",
 "nr": "29",
 "titel": "Stromingsschakelaar",
+"kort": "Stromingsschakelaar",
+"soort": "component",
 "groep": "Watervoorziening – pompen & pompkamer",
 "comp": "flowswitch",
-"perKlep": false,
 "notitie": "",
 "items": [
 {
@@ -1913,9 +1930,10 @@ const TB80_REGISTRATIEBLADEN = [
 "id": "b30",
 "nr": "30",
 "titel": "Hoofdterugslagkleppen pompkamer en zone kleppen",
+"kort": "Keerklep",
+"soort": "component",
 "groep": "Watervoorziening – pompen & pompkamer",
-"comp": "",
-"perKlep": false,
+"comp": "keerkleppen",
 "notitie": "",
 "items": [
 {
@@ -1956,9 +1974,10 @@ const TB80_REGISTRATIEBLADEN = [
 "id": "b31",
 "nr": "31",
 "titel": "Brandweer-aansluiting en Vulaansluiting",
+"kort": "Brandweer-/vulaansluiting",
+"soort": "component",
 "groep": "Watervoorziening – pompen & pompkamer",
 "comp": "bwa",
-"perKlep": false,
 "notitie": "",
 "items": [
 {
@@ -2023,9 +2042,10 @@ const TB80_REGISTRATIEBLADEN = [
 "id": "b32",
 "nr": "32",
 "titel": "Verwarming pompkamer/ klepopstelling",
+"kort": "Verwarming pompkamer",
+"soort": "component",
 "groep": "Watervoorziening – pompen & pompkamer",
-"comp": "",
-"perKlep": false,
+"comp": "pompkamer",
 "notitie": "",
 "items": [
 {
@@ -2050,9 +2070,10 @@ const TB80_REGISTRATIEBLADEN = [
 "id": "b33",
 "nr": "33",
 "titel": "Lintverwarming",
+"kort": "Lintverwarming",
+"soort": "component",
 "groep": "Watervoorziening – pompen & pompkamer",
 "comp": "tracing",
-"perKlep": false,
 "notitie": "",
 "items": [
 {
@@ -2085,9 +2106,10 @@ const TB80_REGISTRATIEBLADEN = [
 "id": "b34",
 "nr": "34",
 "titel": "Manometers",
+"kort": "Manometers",
+"soort": "component",
 "groep": "Watervoorziening – pompen & pompkamer",
-"comp": "",
-"perKlep": false,
+"comp": "manometers",
 "notitie": "",
 "items": [
 {
@@ -2112,9 +2134,10 @@ const TB80_REGISTRATIEBLADEN = [
 "id": "b35",
 "nr": "35",
 "titel": "Reservesprinklers",
+"kort": "Reservesprinklerkast",
+"soort": "component",
 "groep": "Watervoorziening – pompen & pompkamer",
-"comp": "",
-"perKlep": false,
+"comp": "reservespr",
 "notitie": "",
 "items": [
 {
@@ -2139,9 +2162,10 @@ const TB80_REGISTRATIEBLADEN = [
 "id": "b36",
 "nr": "36",
 "titel": "Grondleidingnet",
+"kort": "Grondleidingnet",
+"soort": "component",
 "groep": "Grondleidingnet (inclusief hydranten)",
 "comp": "grond",
-"perKlep": false,
 "notitie": "",
 "items": [
 {
@@ -2158,9 +2182,10 @@ const TB80_REGISTRATIEBLADEN = [
 "id": "b37",
 "nr": "37",
 "titel": "Ondergrondse afsluiters",
+"kort": "Ondergrondse afsluiter",
+"soort": "component",
 "groep": "Grondleidingnet (inclusief hydranten)",
 "comp": "grondafsl",
-"perKlep": false,
 "notitie": "",
 "items": [
 {
@@ -2241,9 +2266,10 @@ const TB80_REGISTRATIEBLADEN = [
 "id": "b38",
 "nr": "38",
 "titel": "Hydranten",
+"kort": "Hydrant",
+"soort": "component",
 "groep": "Grondleidingnet (inclusief hydranten)",
 "comp": "hydrant",
-"perKlep": false,
 "notitie": "",
 "items": [
 {
@@ -2380,9 +2406,10 @@ const TB80_REGISTRATIEBLADEN = [
 "id": "b39",
 "nr": "39",
 "titel": "Natte alarmklep",
+"kort": "Natte alarmklep",
+"soort": "component",
 "groep": "Alarmkleppen en leidingnet",
 "comp": "nat",
-"perKlep": true,
 "notitie": "",
 "items": [
 {
@@ -2503,9 +2530,10 @@ const TB80_REGISTRATIEBLADEN = [
 "id": "b40",
 "nr": "40",
 "titel": "Droge alarmklep",
+"kort": "Droge alarmklep",
+"soort": "component",
 "groep": "Alarmkleppen en leidingnet",
 "comp": "droog",
-"perKlep": true,
 "notitie": "Controles en onderhoud Leidingsysteem: zie leidingnet",
 "items": [
 {
@@ -2698,9 +2726,10 @@ const TB80_REGISTRATIEBLADEN = [
 "id": "b41",
 "nr": "41",
 "titel": "Pre-action alarmklep",
+"kort": "Pre-action alarmklep",
+"soort": "component",
 "groep": "Alarmkleppen en leidingnet",
 "comp": "preaction",
-"perKlep": true,
 "notitie": "Controles en onderhoud Leidingsysteem: zie leidingnet",
 "items": [
 {
@@ -2877,9 +2906,10 @@ const TB80_REGISTRATIEBLADEN = [
 "id": "b42",
 "nr": "42",
 "titel": "Deluge alarmklep",
+"kort": "Deluge alarmklep",
+"soort": "component",
 "groep": "Alarmkleppen en leidingnet",
 "comp": "deluge",
-"perKlep": true,
 "notitie": "Controles en onderhoud Leidingsysteem: zie leidingnet",
 "items": [
 {
@@ -3016,9 +3046,10 @@ const TB80_REGISTRATIEBLADEN = [
 "id": "b43",
 "nr": "43",
 "titel": "Gestuurde afsluiter",
+"kort": "Gestuurde afsluiter",
+"soort": "component",
 "groep": "Alarmkleppen en leidingnet",
 "comp": "gestuurd",
-"perKlep": false,
 "notitie": "",
 "items": [
 {
@@ -3107,9 +3138,10 @@ const TB80_REGISTRATIEBLADEN = [
 "id": "b44",
 "nr": "44",
 "titel": "Persluchtvoorziening",
+"kort": "Persluchtvoorziening",
+"soort": "component",
 "groep": "Alarmkleppen en leidingnet",
 "comp": "perslucht",
-"perKlep": false,
 "notitie": "",
 "items": [
 {
@@ -3230,9 +3262,10 @@ const TB80_REGISTRATIEBLADEN = [
 "id": "b45",
 "nr": "45",
 "titel": "Leidingnet",
+"kort": "Leidingnet",
+"soort": "component",
 "groep": "Alarmkleppen en leidingnet",
-"comp": "",
-"perKlep": false,
+"comp": "leidingnet",
 "notitie": "",
 "items": [
 {
@@ -3345,9 +3378,10 @@ const TB80_REGISTRATIEBLADEN = [
 "id": "b46",
 "nr": "46",
 "titel": "Antivries",
+"kort": "Antivries",
+"soort": "component",
 "groep": "Alarmkleppen en leidingnet",
 "comp": "antivries",
-"perKlep": false,
 "notitie": "",
 "items": [
 {
@@ -3444,9 +3478,10 @@ const TB80_REGISTRATIEBLADEN = [
 "id": "b47",
 "nr": "47",
 "titel": "Sprinkler: vervanging of test",
+"kort": "Sprinklers vervanging/test",
+"soort": "component",
 "groep": "Alarmkleppen en leidingnet",
 "comp": "sprtest",
-"perKlep": false,
 "notitie": "Droge sprinkler;; Moedersprinkler;; Pre-actionsprinkler;; Sprinklers met een aanspreektemperatuur vanaf 163 °C of hoger;; Sprinklers in corrosieve en/of vervuilende omgeving;; Sprinklers ouder dan 50 respectievelijk 75 jaar.",
 "items": [
 {
@@ -3511,9 +3546,10 @@ const TB80_REGISTRATIEBLADEN = [
 "id": "b48",
 "nr": "48",
 "titel": "Meldinstallatie",
+"kort": "Meldinstallatie",
+"soort": "component",
 "groep": "Meldinstallatie en doormeldinstallatie",
 "comp": "meld",
-"perKlep": false,
 "notitie": "",
 "items": [
 {
@@ -3602,9 +3638,10 @@ const TB80_REGISTRATIEBLADEN = [
 "id": "b51",
 "nr": "51",
 "titel": "Schuimconcentraat voorraadtank, atmosferisch",
+"kort": "Schuimvoorraadtank",
+"soort": "component",
 "groep": "Schuiminstallatie",
 "comp": "svmtank",
-"perKlep": false,
 "notitie": "",
 "items": [
 {
@@ -3669,9 +3706,10 @@ const TB80_REGISTRATIEBLADEN = [
 "id": "b52",
 "nr": "52",
 "titel": "Bladdertank",
+"kort": "Bladdertank",
+"soort": "component",
 "groep": "Schuiminstallatie",
 "comp": "bladder",
-"perKlep": false,
 "notitie": "",
 "items": [
 {
@@ -3832,9 +3870,10 @@ const TB80_REGISTRATIEBLADEN = [
 "id": "b53",
 "nr": "53",
 "titel": "Schuimconcentraat",
+"kort": "Schuimconcentraat",
+"soort": "component",
 "groep": "Schuiminstallatie",
 "comp": "schuim",
-"perKlep": false,
 "notitie": "",
 "items": [
 {
@@ -3995,9 +4034,10 @@ const TB80_REGISTRATIEBLADEN = [
 "id": "b54",
 "nr": "54",
 "titel": "Schuimpomp",
+"kort": "Schuimpomp",
+"soort": "component",
 "groep": "Schuiminstallatie",
 "comp": "schuimpomp",
-"perKlep": false,
 "notitie": "",
 "items": [
 {
@@ -4102,9 +4142,10 @@ const TB80_REGISTRATIEBLADEN = [
 "id": "b55",
 "nr": "55",
 "titel": "Activering",
+"kort": "Schuim activering",
+"soort": "component",
 "groep": "Schuiminstallatie",
 "comp": "schuim",
-"perKlep": false,
 "notitie": "",
 "items": [
 {
@@ -4121,9 +4162,10 @@ const TB80_REGISTRATIEBLADEN = [
 "id": "b56",
 "nr": "56",
 "titel": "Menger",
+"kort": "Schuimmenger",
+"soort": "component",
 "groep": "Schuiminstallatie",
 "comp": "schuim",
-"perKlep": false,
 "notitie": "",
 "items": [
 {
@@ -4148,9 +4190,10 @@ const TB80_REGISTRATIEBLADEN = [
 "id": "b57",
 "nr": "57",
 "titel": "Leidingwerk schuiminstallatie",
+"kort": "Schuimleidingwerk",
+"soort": "component",
 "groep": "Schuiminstallatie",
 "comp": "schuim",
-"perKlep": false,
 "notitie": "",
 "items": [
 {
@@ -4175,9 +4218,10 @@ const TB80_REGISTRATIEBLADEN = [
 "id": "b58",
 "nr": "58",
 "titel": "Drukregelklep/ Drukontlastklep / Overdrukventiel",
+"kort": "Schuim drukregelklep",
+"soort": "component",
 "groep": "Schuiminstallatie",
 "comp": "schuim",
-"perKlep": false,
 "notitie": "Zie deze bijlage onderdeel 22.",
 "items": [
 {
@@ -4194,9 +4238,10 @@ const TB80_REGISTRATIEBLADEN = [
 "id": "b59",
 "nr": "59",
 "titel": "Schuimsprinklers",
+"kort": "Schuimsprinklers",
+"soort": "component",
 "groep": "Schuiminstallatie",
 "comp": "schuimspr",
-"perKlep": false,
 "notitie": "",
 "items": [
 {
@@ -4221,9 +4266,10 @@ const TB80_REGISTRATIEBLADEN = [
 "id": "b60",
 "nr": "60",
 "titel": "Schuimpot (pourer)",
+"kort": "Schuimpot",
+"soort": "component",
 "groep": "Schuiminstallatie",
 "comp": "schuimpot",
-"perKlep": false,
 "notitie": "",
 "items": [
 {
@@ -4272,9 +4318,10 @@ const TB80_REGISTRATIEBLADEN = [
 "id": "b61",
 "nr": "61",
 "titel": "Bijmengtesten",
+"kort": "Bijmengtest",
+"soort": "component",
 "groep": "Schuiminstallatie",
 "comp": "schuim",
-"perKlep": false,
 "notitie": "",
 "items": [
 {
@@ -4315,9 +4362,10 @@ const TB80_REGISTRATIEBLADEN = [
 "id": "b61w",
 "nr": "61",
 "titel": "Waterkwaliteit",
+"kort": "LD watermist waterkwaliteit",
+"soort": "component",
 "groep": "Lage druk watermistinstallatie",
 "comp": "ldwm",
-"perKlep": false,
 "notitie": "",
 "items": [
 {
@@ -4350,9 +4398,10 @@ const TB80_REGISTRATIEBLADEN = [
 "id": "b62",
 "nr": "62",
 "titel": "Filters",
+"kort": "LD watermist filters",
+"soort": "component",
 "groep": "Lage druk watermistinstallatie",
 "comp": "ldwm",
-"perKlep": false,
 "notitie": "",
 "items": [
 {
@@ -4377,9 +4426,10 @@ const TB80_REGISTRATIEBLADEN = [
 "id": "b63",
 "nr": "63",
 "titel": "Sprinklers / nozzles: vervangen of test",
+"kort": "LD watermist sprinklers",
+"soort": "component",
 "groep": "Lage druk watermistinstallatie",
 "comp": "ldwm",
-"perKlep": false,
 "notitie": "Sprinklers / nozzles met filter; Sprinklers / nozzles zonder filter",
 "items": [
 {
@@ -4436,9 +4486,10 @@ const TB80_REGISTRATIEBLADEN = [
 "id": "b64",
 "nr": "64",
 "titel": "Leidingnet",
+"kort": "LD watermist leidingnet",
+"soort": "component",
 "groep": "Lage druk watermistinstallatie",
 "comp": "ldwm",
-"perKlep": false,
 "notitie": "",
 "items": [
 {
@@ -4551,9 +4602,10 @@ const TB80_REGISTRATIEBLADEN = [
 "id": "b65",
 "nr": "65",
 "titel": "Waterkwaliteit",
+"kort": "HD watermist waterkwaliteit",
+"soort": "component",
 "groep": "Hoge druk watermistinstallatie",
 "comp": "hdwm",
-"perKlep": false,
 "notitie": "",
 "items": [
 {
@@ -4586,9 +4638,10 @@ const TB80_REGISTRATIEBLADEN = [
 "id": "b66",
 "nr": "66",
 "titel": "Watercilinders",
+"kort": "HD watermist watercilinders",
+"soort": "component",
 "groep": "Hoge druk watermistinstallatie",
 "comp": "hdwm",
-"perKlep": false,
 "notitie": "",
 "items": [
 {
@@ -4629,9 +4682,10 @@ const TB80_REGISTRATIEBLADEN = [
 "id": "b67",
 "nr": "67",
 "titel": "Watervoorraad",
+"kort": "HD watermist watervoorraad",
+"soort": "component",
 "groep": "Hoge druk watermistinstallatie",
 "comp": "hdwm",
-"perKlep": false,
 "notitie": "",
 "items": [
 {
@@ -4728,9 +4782,10 @@ const TB80_REGISTRATIEBLADEN = [
 "id": "b68",
 "nr": "68",
 "titel": "Filters",
+"kort": "HD watermist filters",
+"soort": "component",
 "groep": "Hoge druk watermistinstallatie",
 "comp": "hdwm",
-"perKlep": false,
 "notitie": "",
 "items": [
 {
@@ -4747,9 +4802,10 @@ const TB80_REGISTRATIEBLADEN = [
 "id": "b69",
 "nr": "69",
 "titel": "Manometers",
+"kort": "HD watermist manometers",
+"soort": "component",
 "groep": "Hoge druk watermistinstallatie",
 "comp": "hdwm",
-"perKlep": false,
 "notitie": "",
 "items": [
 {
@@ -4774,9 +4830,10 @@ const TB80_REGISTRATIEBLADEN = [
 "id": "b70",
 "nr": "70",
 "titel": "Sprinklers / nozzles: vervangen of test",
+"kort": "HD watermist sprinklers",
+"soort": "component",
 "groep": "Hoge druk watermistinstallatie",
 "comp": "hdwm",
-"perKlep": false,
 "notitie": "Sprinklers / nozzles met filter; Sprinklers / nozzles zonder filter",
 "items": [
 {
@@ -4833,9 +4890,10 @@ const TB80_REGISTRATIEBLADEN = [
 "id": "b71",
 "nr": "71",
 "titel": "Leidingnet",
+"kort": "HD watermist leidingnet",
+"soort": "component",
 "groep": "Hoge druk watermistinstallatie",
 "comp": "hdwm",
-"perKlep": false,
 "notitie": "",
 "items": [
 {
@@ -4948,9 +5006,10 @@ const TB80_REGISTRATIEBLADEN = [
 "id": "b81",
 "nr": "81",
 "titel": "Blusmonitoren",
+"kort": "Blusmonitor",
+"soort": "component",
 "groep": "Blusmonitoren",
 "comp": "monitor",
-"perKlep": false,
 "notitie": "",
 "items": [
 {

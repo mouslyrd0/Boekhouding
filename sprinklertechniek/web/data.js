@@ -2,7 +2,7 @@
    Alles hieronder is in de app zelf aan te passen via Instellingen. */
 'use strict';
 
-const DATA_VERSIE = 2;
+const DATA_VERSIE = 3;
 const uid = () => Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-4);
 const iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
@@ -58,50 +58,6 @@ function standaardInstellingen() {
       { naam: 'Jaarlijks + meerjaarlijks onderhoud', intervallen: 'W,J,MJ' },
       { naam: '(Twee)wekelijkse test en controle', intervallen: 'W' },
       { naam: 'Storing / reparatie', intervallen: '' }
-    ],
-    componenten: [
-      { code: 'dwl', naam: 'Drinkwateraansluiting', groep: 'Watervoorraad' },
-      { code: 'reservoir', naam: 'Waterreservoir (tank, reservoir, kelder)', groep: 'Watervoorraad' },
-      { code: 'openwater', naam: 'Open water', groep: 'Watervoorraad' },
-      { code: 'bassin', naam: 'Bassin', groep: 'Watervoorraad' },
-      { code: 'druktank', naam: 'Druktank', groep: 'Watervoorraad' },
-      { code: 'diesel', naam: 'Dieselmotor gedreven pompset', groep: 'Pompen & pompkamer' },
-      { code: 'nsa', naam: 'Noodstroomaggregaat', groep: 'Pompen & pompkamer' },
-      { code: 'elektro', naam: 'Elektromotor gedreven pompset', groep: 'Pompen & pompkamer' },
-      { code: 'onderwater', naam: 'Onderwaterpomp', groep: 'Pompen & pompkamer' },
-      { code: 'bron', naam: 'Bronpomp', groep: 'Pompen & pompkamer' },
-      { code: 'drukregel', naam: 'Drukregelklep / overdrukklep / overstortklep', groep: 'Pompen & pompkamer' },
-      { code: 'jockey', naam: 'Jockeypomp', groep: 'Pompen & pompkamer' },
-      { code: 'vuilwater', naam: 'Vuilwaterpomp en -put', groep: 'Pompen & pompkamer' },
-      { code: 'priming', naam: 'Vulinrichting (primingtank)', groep: 'Pompen & pompkamer' },
-      { code: 'flowmeter', naam: 'Flowmeter', groep: 'Pompen & pompkamer' },
-      { code: 'flowswitch', naam: 'Stromingsschakelaar(s)', groep: 'Pompen & pompkamer' },
-      { code: 'bwa', naam: 'Brandweer- en vulaansluiting', groep: 'Pompen & pompkamer' },
-      { code: 'tracing', naam: 'Lintverwarming (tracing)', groep: 'Pompen & pompkamer' },
-      { code: 'grond', naam: 'Grondleidingnet', groep: 'Grondleidingnet' },
-      { code: 'grondafsl', naam: 'Ondergrondse afsluiters', groep: 'Grondleidingnet' },
-      { code: 'hydrant', naam: 'Hydranten', groep: 'Grondleidingnet' },
-      { code: 'gestuurd', naam: 'Gestuurde afsluiter(s)', groep: 'Alarmkleppen & leidingnet' },
-      { code: 'perslucht', naam: 'Persluchtvoorziening', groep: 'Alarmkleppen & leidingnet' },
-      { code: 'antivries', naam: 'Antivries', groep: 'Alarmkleppen & leidingnet' },
-      { code: 'sprtest', naam: 'Sprinklers voor vervanging/test (droog, moeder, pre-action, ≥163 °C, corrosief)', groep: 'Alarmkleppen & leidingnet' },
-      { code: 'meld', naam: 'Meldinstallatie', groep: 'Meld- en doormeldinstallatie' },
-      { code: 'svmtank', naam: 'Schuimvoorraadtank (atmosferisch)', groep: 'Schuim' },
-      { code: 'bladder', naam: 'Bladdertank', groep: 'Schuim' },
-      { code: 'schuim', naam: 'Schuimbijmenging (concentraat, menger, leidingwerk)', groep: 'Schuim' },
-      { code: 'schuimpomp', naam: 'Schuimpomp', groep: 'Schuim' },
-      { code: 'schuimspr', naam: 'Schuimsprinklers', groep: 'Schuim' },
-      { code: 'schuimpot', naam: 'Schuimpot (pourer)', groep: 'Schuim' },
-      { code: 'lichtschuim', naam: 'Lichtschuim', groep: 'Schuim' },
-      { code: 'ldwm', naam: 'Lage druk watermist', groep: 'Watermist' },
-      { code: 'hdwm', naam: 'Hoge druk watermist', groep: 'Watermist' },
-      { code: 'monitor', naam: 'Blusmonitoren', groep: 'Blusmonitoren' }
-    ],
-    kleptypen: [
-      { code: 'nat', naam: 'Natte alarmklep' },
-      { code: 'droog', naam: 'Droge alarmklep' },
-      { code: 'preaction', naam: 'Pre-action alarmklep' },
-      { code: 'deluge', naam: 'Deluge alarmklep' }
     ],
     systeemTypes: ['Sprinklerinstallatie (nat)', 'Sprinklerinstallatie (droog)', 'Sprinklerinstallatie (nat/droog)', 'Sprinklerinstallatie met pre-action', 'Watersproei-installatie (deluge)', 'Schuimbijmeng-installatie', 'Zwaarschuim-installatie', 'Middelschuim-installatie', 'Lichtschuim-installatie', 'Lage druk watermistinstallatie', 'Hoge druk watermistinstallatie', 'Bluswaterleidingsysteem met hydranten', 'Blusmonitoren'],
     categorieen: [
@@ -165,14 +121,14 @@ function wekelijkseSectie() {
     ['Blusmonitoren: visuele controle en controle op gangbaarheid', 'monitor']
   ];
   return {
-    id: 'w', nr: '', titel: '(Twee)wekelijkse test en controle', groep: 'Test en controle (TB 80 hoofdstuk 6 en 8)', comp: '', perKlep: false,
+    id: 'w', nr: '', titel: '(Twee)wekelijkse test en controle', groep: 'Test en controle (TB 80 hoofdstuk 6 en 8)', soort: 'installatie', comp: '',
     notitie: 'Alle (twee)wekelijkse taken worden ook tijdens het jaarlijks onderhoud door de onderhouder uitgevoerd.',
     items: W.map(([t, c, s], i) => ({ id: 'w-' + (i + 1), nr: String(i + 1), sub: '', tekst: t, soort: s || 'c', interval: 'W', comp: c }))
   };
 }
 function signaleringSectie() {
   return {
-    id: 's7', nr: '', titel: 'Signalering, alarmering en sturing', groep: 'Meldinstallatie en doormeldinstallatie', comp: '', perKlep: false, notitie: 'TB 80-2025 hoofdstuk 8 en 9 (7.1–7.5)',
+    id: 's7', nr: '', titel: 'Signalering, alarmering en sturing', groep: 'Meldinstallatie en doormeldinstallatie', soort: 'installatie', comp: '', notitie: 'TB 80-2025 hoofdstuk 8 en 9 (7.1–7.5)',
     items: [
       ['Alarmbel (waterslagbel): controle en test'], ['Aanwijsborden en tekstplaten: controle'],
       ['Doormelding: brand- en storingsmelding testen (meldkamer / PAC)'], ['Sturingen (bijv. liften, OAI, deuren) correct uitgevoerd']
@@ -195,10 +151,10 @@ function standaardMatrixTaken() {
     ['Bassin', 'Bassin/vijver met liner c.q. folie: inwendige controle', 3, '1.16', 'bassin'],
     ['Druktank', 'Controle op inwendige en uitwendige corrosie, zo nodig stralen en coaten', 3, '', 'druktank'],
     ['Dieselmotor gedreven pompset', "Loodzuur accu's: vervangen", 2, '2.4', 'diesel'],
-    ['Dieselmotor gedreven pompset', "Nikkel-cadmium accu's: vervangen (10/15 jaar)", 10, '2.4', ''],
+    ['Dieselmotor gedreven pompset', "Nikkel-cadmium accu's: vervangen (10/15 jaar)", 10, '2.4', 'diesel'],
     ['Onderwaterpomp', 'Visuele controle van de buitenzijde van de onderwaterpomp', 3, '2.18', 'onderwater'],
     ['Flowmeter', 'Bij schuimbijmengsystemen: kalibratie', 2, '6.8', 'schuim'],
-    ['Hoofdkeerkleppen', 'Inwendig onderhoud', 3, '2.9', ''],
+    ['Hoofdkeerkleppen', 'Inwendig onderhoud', 3, '2.9', 'keerkleppen'],
     ['Sectiekeerkleppen', 'Inwendig onderhoud', 5, '2.9', ''],
     ['Drukregelklep en overstortklep', 'Revisie volgens opgave fabrikant; slijtbare onderdelen vervangen', 3, '2.8', 'drukregel'],
     ['Brandweer- en vulaansluiting', 'Revisie van afsluiter, terugslagklep en aansluitingen', 3, '', 'bwa'],
@@ -234,33 +190,103 @@ function standaardMatrixTaken() {
   ].map(([component, taak, jaren, verwijzing, comp]) => ({ component, taak, jaren, verwijzing, comp }));
 }
 
-/* ---------- opbouw rapport ---------- */
-function heeftComp(obj, codes) {
-  if (!codes) return true;
-  const comp = (obj && obj.installatie && obj.installatie.comp) || {};
-  const kl = (obj && obj.kleppen) || [];
-  return codes.split(',').map(s => s.trim()).some(c => comp[c] || kl.some(k => k.soort === c));
+/* ---------- componenten (eenheden) ----------
+   Elk object heeft een lijst eenheden: één regel per fysiek component, bv.
+   { blad: 'b39', ref: 'Natte alarmklep 1', locatie: 'Hal 1' }. Elke eenheid krijgt in het
+   rapport een eigen registratieblad (Deel C) en eigen regels in de onderhoudsmatrix (Deel B). */
+const STANDAARD_EENHEDEN = ['b28', 'b30', 'b32', 'b34', 'b35', 'b45', 'b48'];
+const compCodes = c => (c || '').split(',').map(x => x.trim()).filter(Boolean);
+const eenheidLabel = e => [e.ref, e.locatie].filter(Boolean).join(', ');
+function bladVan(db, id) { return (db.sjabloon || []).find(s => s.id === id); }
+function bladKort(db, id) { const b = bladVan(db, id); return b ? (b.kort || b.titel) : id; }
+function nieuweEenheid(db, lijst, blad, locatie, extra) {
+  const kort = bladKort(db, blad);
+  let n = lijst.filter(e => e.blad === blad).length + 1;
+  while (lijst.some(e => e.ref === kort + ' ' + n)) n++;
+  return Object.assign({ id: uid(), blad, ref: kort + ' ' + n, locatie: locatie || '', type: '', sprinklers: '' }, extra || {});
 }
-function bouwChecklist(db, typeNaam, obj) {
+function standaardEenheden(db) { const l = []; STANDAARD_EENHEDEN.forEach(b => { if (bladVan(db, b)) l.push(nieuweEenheid(db, l, b)); }); return l; }
+/* Volgorde van eenheden gelijk aan de volgorde van de registratiebladen */
+function sorteerEenheden(db, lijst) {
+  const pos = {}; (db.sjabloon || []).forEach((s, i) => pos[s.id] = i);
+  return lijst.map((e, i) => [e, i]).sort((a, b) => ((pos[a[0].blad] ?? 999) - (pos[b[0].blad] ?? 999)) || a[1] - b[1]).map(x => x[0]);
+}
+/* Aanwezige componentcodes van een object (afgeleid uit de eenheden) */
+function codesVan(db, eenheden) {
+  const set = new Set();
+  (eenheden || []).forEach(e => { const b = bladVan(db, e.blad); compCodes(b ? b.comp : '').forEach(c => set.add(c)); });
+  return set;
+}
+function heeftComp(db, eenheden, codes) {
+  const c = compCodes(codes); if (!c.length) return true;
+  const set = codesVan(db, eenheden); return c.some(x => set.has(x));
+}
+function bouwChecklist(db, typeNaam, eenheden) {
+  eenheden = eenheden || [];
   const t = db.instellingen.onderhoudsTypen.find(x => x.naam === typeNaam);
   const codes = (t ? t.intervallen : 'W,J').split(',').map(s => s.trim()).filter(Boolean);
-  const kleppen = (obj && obj.kleppen) || [];
   const out = [];
-  const kopie = (sec, label) => {
-    const items = sec.items.filter(it => codes.includes(it.interval) && heeftComp(obj, it.comp))
+  const kopie = (sec, e) => {
+    const items = sec.items.filter(it => codes.includes(it.interval) && heeftComp(db, eenheden, it.comp))
       .map(it => ({ id: uid(), bron: it.id, nr: it.nr, sub: it.sub || '', tekst: it.tekst, soort: it.soort || 'c', interval: it.interval, status: '', vereist: '', gemeten: '', opmerking: '' }));
     if (sec.id === 'w') items.forEach((x, n) => { x.nr = String(n + 1); });
-    if (items.length) out.push({ id: uid(), bron: sec.id, nr: sec.nr, titel: sec.titel + (label ? ' — ' + label : ''), groep: sec.groep, notitie: sec.notitie || '', items });
+    const label = e ? eenheidLabel(e) : '';
+    if (items.length) out.push({ id: uid(), bron: sec.id, eenheid: e ? e.id : '', nr: sec.nr, titel: sec.titel + (label ? ' — ' + label : ''), groep: sec.groep, notitie: sec.notitie || '', items });
   };
   db.sjabloon.forEach(sec => {
-    if (sec.perKlep) kleppen.filter(k => k.soort === sec.comp).forEach(k => kopie(sec, [k.nr, k.locatie].filter(Boolean).join(' · ')));
-    else if (heeftComp(obj, sec.comp)) kopie(sec);
+    if (sec.soort === 'component') eenheden.filter(e => e.blad === sec.id).forEach(e => kopie(sec, e));
+    else if (heeftComp(db, eenheden, sec.comp)) kopie(sec);
   });
   return out;
 }
-function bouwMatrix(db, obj) {
-  return (db.matrixTaken || standaardMatrixTaken()).filter(t => heeftComp(obj, t.comp))
-    .map(t => ({ id: uid(), component: t.component, taak: t.taak, jaren: t.jaren, verwijzing: t.verwijzing, laatst: '', volgende: '', uitgevoerd: false }));
+/* Eenheden waarop een matrixtaak betrekking heeft: per code de eenheden van het eerste registratieblad met die code */
+function eenhedenVoorTaak(db, eenheden, comp) {
+  const res = [];
+  compCodes(comp).forEach(c => {
+    const blad = db.sjabloon.find(s => s.soort === 'component' && compCodes(s.comp).includes(c) && eenheden.some(e => e.blad === s.id));
+    if (blad) eenheden.filter(e => e.blad === blad.id && !res.includes(e)).forEach(e => res.push(e));
+  });
+  return res;
+}
+function matrixRij(t, e) {
+  return { id: uid(), eenheid: e ? e.id : '', basis: t.component, component: t.component + (e && eenheidLabel(e) ? ' — ' + eenheidLabel(e) : ''), taak: t.taak, jaren: t.jaren, verwijzing: t.verwijzing, laatst: '', volgende: '', uitgevoerd: false };
+}
+function bouwMatrix(db, eenheden) {
+  eenheden = eenheden || []; const out = [];
+  (db.matrixTaken || standaardMatrixTaken()).forEach(t => {
+    if (!compCodes(t.comp).length) out.push(matrixRij(t));
+    else eenhedenVoorTaak(db, eenheden, t.comp).forEach(e => out.push(matrixRij(t, e)));
+  });
+  return out;
+}
+/* Matrix bijwerken na wijziging van eenheden: nieuwe regels erbij, regels van verwijderde
+   eenheden eruit, ingevulde data (laatst / volgende) van bestaande regels blijft behouden. */
+function syncMatrix(db, oud, eenheden) {
+  oud = oud || []; const ids = new Set(eenheden.map(e => e.id)); const used = new Set();
+  const res = bouwMatrix(db, eenheden).map(n => {
+    const m = oud.find(x => !used.has(x) && (n.eenheid ? (x.eenheid === n.eenheid && x.basis === n.basis && x.taak === n.taak) : (!x.eenheid && (x.basis || x.component) === n.basis && x.taak === n.taak)));
+    if (!m) return n; used.add(m); return { ...m, component: n.component, basis: n.basis };
+  });
+  oud.forEach(x => { if (!used.has(x) && (!x.eenheid || ids.has(x.eenheid))) res.push(x); });
+  return res;
+}
+/* Registratiebladen van een rapport bijwerken na wijziging van eenheden (zonder ingevulde data te verliezen) */
+function syncChecklist(db, r) {
+  const E = r.eenheden || []; const byId = {}; E.forEach(e => byId[e.id] = e);
+  const pos = {}; db.sjabloon.forEach((s, i) => pos[s.id] = i);
+  r.checklist = r.checklist.filter(s => !s.eenheid || (byId[s.eenheid] && byId[s.eenheid].blad === s.bron));
+  r.checklist.forEach(s => { if (s.eenheid) { const b = bladVan(db, s.bron), l = eenheidLabel(byId[s.eenheid]); if (b) s.titel = b.titel + (l ? ' — ' + l : ''); } });
+  const key = s => [pos[s.bron] ?? 999, s.eenheid ? E.findIndex(e => e.id === s.eenheid) : -1];
+  bouwChecklist(db, r.onderhoudsType, E).forEach(ns => {
+    const best = ns.eenheid ? r.checklist.find(s => s.eenheid === ns.eenheid) : r.checklist.find(s => s.bron === ns.bron && !s.eenheid);
+    if (best) {
+      if (!ns.eenheid) { ns.items.forEach(it => { if (!best.items.some(x => x.bron === it.bron)) best.items.push(it); }); if (best.bron === 'w') best.items.forEach((x, n) => { x.nr = String(n + 1); }); }
+      return;
+    }
+    const k = key(ns); let at = r.checklist.length;
+    for (let i = 0; i < r.checklist.length; i++) { const k2 = key(r.checklist[i]); if (k2[0] > k[0] || (k2[0] === k[0] && k2[1] > k[1])) { at = i; break; } }
+    r.checklist.splice(at, 0, ns);
+  });
 }
 function volgendRapportNummer(db, datum) {
   const jaar = (datum || iso(new Date())).slice(0, 4);
@@ -280,14 +306,16 @@ function maakRapport(db, { klantId, objectId, afspraakId, type, datum, monteur }
   const uitgevoerd = [iv.includes('W') && !iv.includes('J') ? '(Twee)wekelijkse test en controle' : '', iv.includes('J') ? 'Alle (twee)wekelijkse en jaarlijkse onderhoudswerkzaamheden' : '', iv.includes('MJ') ? 'Meerjaarlijkse onderhoudswerkzaamheden volgens de onderhoudsmatrix (Deel B)' : ''].filter(Boolean);
   // vorige rapport van dit object → matrix overnemen
   const vorige = db.rapporten.filter(r => r.objectId === objectId).sort((a, b) => b.datum.localeCompare(a.datum))[0];
-  const matrix = obj && obj.matrix && obj.matrix.length ? clone(obj.matrix) : (vorige ? clone(vorige.matrix) : bouwMatrix(db, obj));
+  const eenheden = obj ? clone(obj.eenheden || []) : [];
+  const matrix = obj && obj.matrix && obj.matrix.length ? clone(obj.matrix) : (vorige ? clone(vorige.matrix) : bouwMatrix(db, eenheden));
   matrix.forEach(x => { x.id = uid(); x.uitgevoerd = false; });
   return {
     id: uid(), nummer: volgendRapportNummer(db, datum), klantId, objectId, afspraakId: afspraakId || '',
     datum, monteur: monteur || '', functie: m.functie || '', deskundige: '', onderhoudsType: type, status: 'Concept', uren: '', referentie: '',
     vervaldatum: obj ? obj.vervaldatum || '' : '', volgendOnderhoud: '',
     beheerder: obj ? clone(obj.beheerder || {}) : {},
-    installatie: obj ? clone(obj.installatie) : { comp: {} },
+    installatie: obj ? clone(obj.installatie) : {},
+    eenheden,
     productcertificatie: S.bedrijf.gecertificeerd ? 'wel' : 'niet',
     uitgevoerd: uitgevoerd.map(x => '• ' + x).join('\n'),
     onderaannemers: [],
@@ -300,7 +328,7 @@ function maakRapport(db, { klantId, objectId, afspraakId, type, datum, monteur }
     gebreken: vorige ? clone(vorige.gebreken.filter(g => !g.hersteld)).map(g => ({ ...g, id: uid(), omschrijving: g.omschrijving + ' (uit ' + vorige.nummer + ')' })) : [],
     actiesEigenaar: '', opmerkingen: '',
     matrix,
-    checklist: bouwChecklist(db, type, obj),
+    checklist: bouwChecklist(db, type, eenheden),
     materialen: [],
     handtekeningMonteur: '', naamKlant: '', handtekeningKlant: '',
     aangemaakt: new Date().toISOString()
@@ -313,7 +341,7 @@ function voorbeeldData() {
   const today = new Date(); today.setHours(0, 0, 0, 0);
   const D = n => iso(addDays(today, n));
   const M = db.instellingen.monteurs.map(m => m.naam);
-  const K = (n, soort, type, locatie, sprinklers) => ({ id: uid(), nr: n, soort, type, locatie, sprinklers });
+  const E = (...rows) => { const l = []; rows.forEach(([blad, locatie, type, sprinklers]) => l.push(nieuweEenheid(db, l, blad, locatie, { type: type || '', sprinklers: sprinklers || '' }))); return l; };
 
   const klanten = [
     {
@@ -325,9 +353,9 @@ function voorbeeldData() {
         documenten: '• Programma van eisen nr. PvE-2010-118\n• Uitgangspuntendocument nr. UPD-0412\n• Inspectieplan nr. IP-2011-077',
         uitsluitingen: '• Beheer en onderhoud meldinstallatie volgens NEN 2654-1 (door derden)\n• Controles SMC: technische meldingen, brandalarmen, doormeldingen',
         aandachtspunten: '• Stellingen hal 3 in 2024 verhoogd naar 10,5 m; in-rack sprinklers toegevoegd (wijzigingsrapport W-2024-03).',
-        installatie: { systeem: 'Sprinklerinstallatie (nat)', ontwerpnorm: 'NEN-EN 12845 + NEN 1073 / FM DS 8-9 (opslag)', gevarenklasse: 'HHS4 (stellingopslag, ST4)', bouwjaar: 2011, aantalSprinklers: 6400, watervoorziening: 'Dubbele voorraadtank 2 × 650 m³', pompen: '1 × elektrisch 7.500 l/min, 1 × diesel 7.500 l/min', doormelding: 'Particuliere alarmcentrale (PAC)', certificaat: 'VBB-2011-04412', inspectie: 'Kiwa FSS', laatsteInspectie: D(-120), beschikbaarheidEis: '99,5', comp: { reservoir: true, diesel: true, elektro: true, jockey: true, flowmeter: true, bwa: true, meld: true, priming: true } },
-        kleppen: [K('K1', 'nat', 'Natte alarmklep DN150', 'Kleppenhuis — Hal 1', 1650), K('K2', 'nat', 'Natte alarmklep DN150', 'Kleppenhuis — Hal 2', 1700), K('K3', 'nat', 'Natte alarmklep DN150', 'Kleppenhuis — Hal 3', 1600), K('K4', 'nat', 'Natte alarmklep DN150', 'Kleppenhuis — Kantoor/expeditie', 1450)],
-        beschikbaarheid: [{ datum: D(-200), omschrijving: 'Lekkage sectie K3 — reparatie', uren: 6, sprinklers: 1600 }, { datum: D(-16), omschrijving: 'Jaarlijks onderhoud K1–K4 (per klep buiten bedrijf)', uren: 2, sprinklers: 6400 }]
+        installatie: { systeem: 'Sprinklerinstallatie (nat)', ontwerpnorm: 'NEN-EN 12845 + NEN 1073 / FM DS 8-9 (opslag)', gevarenklasse: 'HHS4 (stellingopslag, ST4)', bouwjaar: 2011, aantalSprinklers: 6400, watervoorziening: 'Dubbele voorraadtank 2 × 650 m³', pompen: '1 × elektrisch 7.500 l/min, 1 × diesel 7.500 l/min', doormelding: 'Particuliere alarmcentrale (PAC)', certificaat: 'VBB-2011-04412', inspectie: 'Kiwa FSS', laatsteInspectie: D(-120), beschikbaarheidEis: '99,5' },
+        eenheden: E(['b14', 'Buiten — noordzijde', 'Voorraadtank 650 m³'], ['b14', 'Buiten — zuidzijde', 'Voorraadtank 650 m³'], ['b18', 'Pompkelder', 'Dieselpompset 7.500 l/min'], ['b19', 'Pompkelder', 'Elektropompset 7.500 l/min'], ['b23', 'Pompkelder'], ['b26', 'Pompkelder'], ['b27', 'Pompkelder'], ['b28', 'Pompkelder'], ['b28', 'Kleppenhuis (sectieafsluiters)'], ['b30', 'Pompkelder'], ['b31', 'Gevel hal 1'], ['b32', 'Pompkelder'], ['b34', 'Pompkelder + kleppenhuis'], ['b35', 'Kleppenhuis'], ['b39', 'Hal 1', 'DN150', 1650], ['b39', 'Hal 2', 'DN150', 1700], ['b39', 'Hal 3', 'DN150', 1600], ['b39', 'Kantoor/expeditie', 'DN150', 1450], ['b45', 'Hal 1–3 + kantoor'], ['b48', 'Kleppenhuis']),
+        beschikbaarheid: [{ datum: D(-200), omschrijving: 'Lekkage sectie natte alarmklep 3 (hal 3) — reparatie', uren: 6, sprinklers: 1600 }, { datum: D(-16), omschrijving: 'Jaarlijks onderhoud natte alarmkleppen 1–4 (per klep buiten bedrijf)', uren: 2, sprinklers: 6400 }]
       }
     },
     {
@@ -339,8 +367,8 @@ function voorbeeldData() {
         documenten: '• Programma van eisen nr. PvE-2015-031\n• Basisdocument Brandbeveiliging nr. BDB-2015-09',
         uitsluitingen: '• De componenten van de drinkwateraansluiting inclusief de bacteriologische klep (drinkwaterbedrijf)',
         aandachtspunten: '• Doormelding loopt via de brandmeldinstallatie (BMI) naar de meldkamer.',
-        installatie: { systeem: 'Sprinklerinstallatie (nat/droog)', ontwerpnorm: 'NEN-EN 12845 + NEN 1073', gevarenklasse: 'OH1 (hotel), OH2 (parkeerkelder)', bouwjaar: 2016, aantalSprinklers: 2100, watervoorziening: 'Drinkwaternet met breaktank 30 m³ + drukverhoging', pompen: '2 × elektrisch (duty/standby)', doormelding: 'Meldkamer via BMI', certificaat: 'VBB-2016-01877', inspectie: 'Kiwa FSS', laatsteInspectie: D(-200), beschikbaarheidEis: '99,5', comp: { dwl: true, reservoir: true, elektro: true, perslucht: true, flowswitch: true, meld: true, sprtest: true } },
-        kleppen: [K('K1', 'nat', 'Natte alarmklep DN100', 'Technische ruimte -1', 1850), K('K2', 'droog', 'Droge alarmklep DN100', 'Parkeerkelder -1', 250)],
+        installatie: { systeem: 'Sprinklerinstallatie (nat/droog)', ontwerpnorm: 'NEN-EN 12845 + NEN 1073', gevarenklasse: 'OH1 (hotel), OH2 (parkeerkelder)', bouwjaar: 2016, aantalSprinklers: 2100, watervoorziening: 'Drinkwaternet met breaktank 30 m³ + drukverhoging', pompen: '2 × elektrisch (duty/standby)', doormelding: 'Meldkamer via BMI', certificaat: 'VBB-2016-01877', inspectie: 'Kiwa FSS', laatsteInspectie: D(-200), beschikbaarheidEis: '99,5' },
+        eenheden: E(['b13', 'Meterkast niveau -1'], ['b14', 'Technische ruimte -1', 'Breaktank 30 m³'], ['b19', 'Technische ruimte -1', 'Duty'], ['b19', 'Technische ruimte -1', 'Standby'], ['b28', 'Technische ruimte -1'], ['b29', 'Schacht bouwlaag 1–6'], ['b29', 'Schacht bouwlaag 7–12'], ['b30', 'Technische ruimte -1'], ['b32', 'Technische ruimte -1'], ['b34', 'Technische ruimte -1'], ['b35', 'Technische ruimte -1'], ['b39', 'Technische ruimte -1 (hotel)', 'DN100', 1850], ['b40', 'Parkeerkelder -1', 'DN100', 250], ['b44', 'Parkeerkelder -1'], ['b45', 'Hotel + parkeerkelder'], ['b47', 'Parkeerkelder (droge sprinklers)'], ['b48', 'Technische ruimte -1']),
         beschikbaarheid: []
       }
     },
@@ -351,9 +379,9 @@ function voorbeeldData() {
         naam: 'Koel- en vrieshuis', adres: 'Vrieslaan 3, 9723 AB', plaats: 'Groningen', vervaldatum: D(10),
         beheerder: { naam: 'A. el Amrani', telefoon: '06-34567890', email: 'info@koelhuisnoord-voorbeeld.nl' },
         documenten: '• Programma van eisen nr. PvE-2007-220\n• Uitgangspuntendocument nr. UPD-2007-15', uitsluitingen: '• Sprinklerpompsets (onderhoud door pompleverancier, zie onderaannemers)', aandachtspunten: '• Pre-action sectie vriescel 4 wordt aangestuurd door de BMI (detectie).',
-        installatie: { systeem: 'Sprinklerinstallatie met pre-action', ontwerpnorm: 'NEN-EN 12845 + NEN 1073 / CEA 4001', gevarenklasse: 'HHS3 (koel- en vriesopslag)', bouwjaar: 2008, aantalSprinklers: 3200, watervoorziening: 'Voorraadtank 450 m³', pompen: '1 × diesel 5.000 l/min', doormelding: 'PAC + sms beheerder', certificaat: 'VBB-2008-00931', inspectie: 'Kiwa FSS', laatsteInspectie: D(-300), beschikbaarheidEis: '99,0', comp: { reservoir: true, diesel: true, perslucht: true, antivries: true, tracing: true, meld: true, sprtest: true } },
-        kleppen: [K('K1', 'nat', 'Natte alarmklep DN150', 'Pomphuis — expeditie/kantoor', 900), K('K2', 'droog', 'Droge alarmklep DN150', 'Pomphuis — vriescel 1-3', 1400), K('K3', 'preaction', 'Pre-action klep DN100', 'Pomphuis — vriescel 4', 900)],
-        beschikbaarheid: [{ datum: D(-90), omschrijving: 'Storing compressor K2 — droog net drukloos', uren: 14, sprinklers: 1400 }]
+        installatie: { systeem: 'Sprinklerinstallatie met pre-action', ontwerpnorm: 'NEN-EN 12845 + NEN 1073 / CEA 4001', gevarenklasse: 'HHS3 (koel- en vriesopslag)', bouwjaar: 2008, aantalSprinklers: 3200, watervoorziening: 'Voorraadtank 450 m³', pompen: '1 × diesel 5.000 l/min', doormelding: 'PAC + sms beheerder', certificaat: 'VBB-2008-00931', inspectie: 'Kiwa FSS', laatsteInspectie: D(-300), beschikbaarheidEis: '99,0' },
+        eenheden: E(['b14', 'Buiten', 'Voorraadtank 450 m³'], ['b18', 'Pomphuis', 'Dieselpompset 5.000 l/min'], ['b28', 'Pomphuis'], ['b30', 'Pomphuis'], ['b32', 'Pomphuis'], ['b33', 'Doorvoeren vriescellen'], ['b34', 'Pomphuis'], ['b35', 'Pomphuis'], ['b39', 'Expeditie/kantoor', 'DN150', 900], ['b40', 'Vriescel 1–3', 'DN150', 1400], ['b41', 'Vriescel 4', 'DN100', 900], ['b44', 'Pomphuis'], ['b45', 'Koel- en vrieshuis'], ['b46', 'Laadperron (antivriessectie)'], ['b47', 'Vriescellen (droge sprinklers)'], ['b48', 'Pomphuis']),
+        beschikbaarheid: [{ datum: D(-90), omschrijving: 'Storing compressor droge alarmklep 1 — droog net drukloos', uren: 14, sprinklers: 1400 }]
       }
     },
     {
@@ -363,9 +391,9 @@ function voorbeeldData() {
         naam: 'Parkeergarage Kruisplein (5 niveaus)', adres: 'Kruisplein 21, 3012 CC', plaats: 'Rotterdam', vervaldatum: D(335),
         beheerder: { naam: 'R. Hendriks', telefoon: '06-45678901', email: 'beheer@centrumparkeren-voorbeeld.nl' },
         documenten: '• Programma van eisen nr. PvE-2003-044', uitsluitingen: '• Geen', aandachtspunten: '• Hoogtebalken ontbreken bij inrit niveau -2 (aanrijdgevaar sprinklers).',
-        installatie: { systeem: 'Sprinklerinstallatie (droog)', ontwerpnorm: 'NEN-EN 12845 + NEN 1073', gevarenklasse: 'OH2', bouwjaar: 2004, aantalSprinklers: 2800, watervoorziening: 'Drinkwaternet + druktank 25 m³', pompen: '1 × elektrisch 3.000 l/min', doormelding: 'Meldkamer brandweer via PAC', certificaat: 'VBB-2004-00377', inspectie: 'Kiwa FSS', laatsteInspectie: D(-60), beschikbaarheidEis: '99,5', comp: { dwl: true, druktank: true, elektro: true, perslucht: true, bwa: true, meld: true } },
-        kleppen: [K('K1', 'droog', 'Droge alarmklep DN150', 'Kleppenruimte niveau 0', 1400), K('K2', 'droog', 'Droge alarmklep DN150', 'Kleppenruimte niveau -3', 1400)],
-        beschikbaarheid: [{ datum: D(-35), omschrijving: 'Sectieafsluiter K2 gesloten aangetroffen (tijdsduur onbekend, aangenomen 72 uur)', uren: 72, sprinklers: 1400 }]
+        installatie: { systeem: 'Sprinklerinstallatie (droog)', ontwerpnorm: 'NEN-EN 12845 + NEN 1073', gevarenklasse: 'OH2', bouwjaar: 2004, aantalSprinklers: 2800, watervoorziening: 'Drinkwaternet + druktank 25 m³', pompen: '1 × elektrisch 3.000 l/min', doormelding: 'Meldkamer brandweer via PAC', certificaat: 'VBB-2004-00377', inspectie: 'Kiwa FSS', laatsteInspectie: D(-60), beschikbaarheidEis: '99,5' },
+        eenheden: E(['b13', 'Pompruimte niveau 0'], ['b17', 'Pompruimte niveau 0', 'Druktank 25 m³'], ['b19', 'Pompruimte niveau 0', 'Elektropompset 3.000 l/min'], ['b28', 'Pompruimte niveau 0'], ['b30', 'Pompruimte niveau 0'], ['b31', 'Gevel Kruisplein'], ['b32', 'Pompruimte niveau 0'], ['b34', 'Kleppenruimtes'], ['b35', 'Kleppenruimte niveau 0'], ['b40', 'Niveau 0', 'DN150', 1400], ['b40', 'Niveau -3', 'DN150', 1400], ['b44', 'Kleppenruimte niveau 0'], ['b44', 'Kleppenruimte niveau -3'], ['b45', 'Niveau 0 t/m -4'], ['b48', 'Kleppenruimte niveau 0']),
+        beschikbaarheid: [{ datum: D(-35), omschrijving: 'Sectieafsluiter droge alarmklep 2 gesloten aangetroffen (tijdsduur onbekend, aangenomen 72 uur)', uren: 72, sprinklers: 1400 }]
       }
     },
     {
@@ -375,13 +403,13 @@ function voorbeeldData() {
         naam: 'Productiehal + opslag granulaat', adres: 'Fabrieksstraat 77, 7553 SL', plaats: 'Hengelo', vervaldatum: D(20),
         beheerder: { naam: 'M. Oude Egbrink', telefoon: '06-56789012', email: 'kam@kunststoftwente-voorbeeld.nl' },
         documenten: '• Programma van eisen nr. PvE-2018-090\n• Inspectieplan nr. IP-2019-012', uitsluitingen: '• Bemonstering en analyse schuimvormend middel door laboratorium (zie onderaannemers)', aandachtspunten: '• Blusmonitoren buitenopslag granulaat (2 stuks, handbediend).',
-        installatie: { systeem: 'Schuimbijmeng-installatie', ontwerpnorm: 'NEN-EN 12845 + NEN-EN 13565-2', gevarenklasse: 'HHP3 / HHS3', bouwjaar: 2019, aantalSprinklers: 4100, watervoorziening: 'Voorraadtank 800 m³', pompen: '1 × elektrisch, 1 × diesel (6.000 l/min)', doormelding: 'PAC + bedrijfsbrandweer', certificaat: 'VBB-2019-02254', inspectie: 'Kiwa FSS', laatsteInspectie: D(-150), beschikbaarheidEis: '99,5', comp: { reservoir: true, elektro: true, diesel: true, bladder: true, schuim: true, flowmeter: true, monitor: true, meld: true } },
-        kleppen: [K('K1', 'nat', 'Natte alarmklep DN200 + schuimbijmenger', 'Sprinklerhuis', 2300), K('K2', 'nat', 'Natte alarmklep DN150', 'Sprinklerhuis', 1800)],
+        installatie: { systeem: 'Schuimbijmeng-installatie', ontwerpnorm: 'NEN-EN 12845 + NEN-EN 13565-2', gevarenklasse: 'HHP3 / HHS3', bouwjaar: 2019, aantalSprinklers: 4100, watervoorziening: 'Voorraadtank 800 m³', pompen: '1 × elektrisch, 1 × diesel (6.000 l/min)', doormelding: 'PAC + bedrijfsbrandweer', certificaat: 'VBB-2019-02254', inspectie: 'Kiwa FSS', laatsteInspectie: D(-150), beschikbaarheidEis: '99,5' },
+        eenheden: E(['b14', 'Buiten', 'Voorraadtank 800 m³'], ['b18', 'Sprinklerhuis', 'Dieselpompset 6.000 l/min'], ['b19', 'Sprinklerhuis', 'Elektropompset 6.000 l/min'], ['b27', 'Sprinklerhuis'], ['b28', 'Sprinklerhuis'], ['b30', 'Sprinklerhuis'], ['b32', 'Sprinklerhuis'], ['b34', 'Sprinklerhuis'], ['b35', 'Sprinklerhuis'], ['b39', 'Productiehal', 'DN200 + schuimbijmenger', 2300], ['b39', 'Opslag granulaat', 'DN150', 1800], ['b45', 'Productiehal + opslag'], ['b48', 'Sprinklerhuis'], ['b52', 'Sprinklerhuis', 'Bladdertank 2.000 l'], ['b53', 'Bladdertank', 'AFFF 3%'], ['b55', 'Sprinklerhuis'], ['b56', 'Productiehal', 'Menger DN200'], ['b57', 'Productiehal'], ['b61', 'Productiehal'], ['b81', 'Buitenopslag granulaat — noord', 'Handbediend'], ['b81', 'Buitenopslag granulaat — zuid', 'Handbediend']),
         beschikbaarheid: []
       }
     }
   ];
-  klanten.forEach(k => { const o = k.object; delete k.object; k.id = uid(); o.id = uid(); o.matrix = bouwMatrix(db, o); k.objecten = [o]; db.klanten.push(k); });
+  klanten.forEach(k => { const o = k.object; delete k.object; k.id = uid(); o.id = uid(); o.matrix = bouwMatrix(db, o.eenheden); k.objecten = [o]; db.klanten.push(k); });
   const KL = db.klanten;
   // matrixhistorie per object
   const zetMatrix = (o, laatst) => o.matrix.forEach(x => { x.laatst = laatst(x); x.volgende = addYears(x.laatst, x.jaren); });
@@ -418,10 +446,10 @@ function voorbeeldData() {
     zet(r, 'Elektromotor', 'Het 100% debiet punt', { vereist: '7.500 l/min @ 8,5 bar', gemeten: '7.580 l/min @ 8,8 bar' });
     zet(r, 'Elektromotor', 'Inschakeldruk', { vereist: '6,2 bar', gemeten: '6,2 bar' });
     zet(r, 'Elektromotor', 'Isolatieweerstand', { vereist: '≥ 1 MΩ', gemeten: '>200 MΩ' });
-    zet(r, 'Waterreservoir', 'Waterinhoud', { vereist: '2 × 650 m³', gemeten: '2 × 650 m³' });
+    zet(r, 'Waterreservoir', 'Waterinhoud', { vereist: '650 m³', gemeten: '650 m³' });
     zet(r, 'Jockeypomp', 'In- en uitschakeldruk', { vereist: '7,0 / 7,6 bar', gemeten: '7,0 / 7,6 bar' });
-    ['K1', 'K2', 'K3', 'K4'].forEach((k, i) => { zet(r, k, 'Druk onder klep', { vereist: '7,4 bar', gemeten: '7,4 bar' }); zet(r, k, 'Druk boven klep', { vereist: '≥ 7,4 bar', gemeten: ['7,6', '7,5', '7,6', '7,4'][i] + ' bar' }); });
-    zet(r, 'K4', 'Goede werking vertragingskamer', { status: 'afw', opmerking: 'Waterslagbel trage aanloop (12 s); vertragingskamer gereinigd, nu 6 s' });
+    [1, 2, 3, 4].forEach((k, i) => { k = 'Natte alarmklep ' + k + ','; zet(r, k, 'Druk onder klep', { vereist: '7,4 bar', gemeten: '7,4 bar' }); zet(r, k, 'Druk boven klep', { vereist: '≥ 7,4 bar', gemeten: ['7,6', '7,5', '7,6', '7,4'][i] + ' bar' }); });
+    zet(r, 'Natte alarmklep 4,', 'Goede werking vertragingskamer', { status: 'afw', opmerking: 'Waterslagbel trage aanloop (12 s); vertragingskamer gereinigd, nu 6 s' });
     zet(r, 'Leidingnet', 'Beschadiging sprinklers', { status: 'afw', opmerking: 'Hal 2 laaddock 7: 3 sprinklers met verfnevel — direct vervangen' });
     zet(r, 'Reservesprinklers', 'Aantallen', { vereist: '24 (6 typen)', gemeten: '24' });
     zet(r, '(Twee)wekelijkse', 'Manometers', { vereist: '—', gemeten: 'Afgelezen, conform' });
@@ -448,7 +476,7 @@ function voorbeeldData() {
     const r = nieuw(KL[1], a, '(Twee)wekelijkse test en controle', M[1]);
     alles(r);
     zet(r, '', 'Pompkamer: temperatuur', { vereist: '≥ 4 °C', gemeten: '16 °C' });
-    zet(r, '', 'systeemdruk boven en onder', { vereist: 'K1 ≥ 5,0 / K2 lucht 2,0 bar', gemeten: 'K1 8,9/5,1 · K2 2,1/5,1 bar' });
+    zet(r, '', 'systeemdruk boven en onder', { vereist: 'Nat ≥ 5,0 / droog lucht 2,0 bar', gemeten: 'Nat 1: 8,9/5,1 · droog 1: 2,1/5,1 bar' });
     zet(r, '', 'Persluchtvoorziening: functionele test', { vereist: '1,8 / 2,4 bar', gemeten: '1,8 / 2,4 bar' });
     zet(r, '', 'Manometers', { vereist: '—', gemeten: 'Conform' });
     zet(r, '', 'Gebouw: ruimtetemperatuur', { vereist: '≥ 4 °C', gemeten: '9 °C (parkeerkelder)' });
@@ -465,24 +493,24 @@ function voorbeeldData() {
     const a = afspraak(KL[2], -2, '08:00', '15:30', 'Jaarlijks onderhoud', M[2], 'Uitgevoerd', 'Jaarlijks onderhoud incl. droge en pre-action klep, antivries', 'Thermokleding meenemen.');
     const r = nieuw(KL[2], a, 'Jaarlijks onderhoud', M[2]);
     alles(r);
-    zet(r, 'K2', 'Lage druk signalering', { status: 'afw', vereist: '1,4 bar', gemeten: 'Geen melding bij PAC', opmerking: 'Signalering lokaal OK, doormelding naar PAC faalt' });
-    zet(r, 'Persluchtvoorziening', 'Lekkage van leidingen', { status: 'afw', opmerking: 'K2: luchtlekkage 0,3 bar/uur, compressor slaat te vaak aan' });
+    zet(r, 'Droge alarmklep 1,', 'Lage druk signalering', { status: 'afw', vereist: '1,4 bar', gemeten: 'Geen melding bij PAC', opmerking: 'Signalering lokaal OK, doormelding naar PAC faalt' });
+    zet(r, 'Persluchtvoorziening', 'Lekkage van leidingen', { status: 'afw', opmerking: 'droge alarmklep 1: luchtlekkage 0,3 bar/uur, compressor slaat te vaak aan' });
     zet(r, 'Leidingnet', 'Vorstbeveiligingsmaatregelen', { status: 'afw', opmerking: 'Vriescel 2: ijsvorming rond leiding bij deurdoorvoer' });
     zet(r, 'Antivries', 'Beveiligingstemperatuur; gemeten waarde 1', { vereist: '≤ -30 °C', gemeten: '-31 °C' });
     zet(r, 'Antivries', 'Beveiligingstemperatuur; gemeten waarde 2', { vereist: '≤ -30 °C', gemeten: '-28 °C' });
     zet(r, 'Antivries', 'Homogeniteit', { vereist: '≤ 25%', gemeten: '10%' });
-    zet(r, 'K3', 'Lage druk signalering', { vereist: '0,3 bar', gemeten: '0,3 bar' });
+    zet(r, 'Pre-action alarmklep 1,', 'Lage druk signalering', { vereist: '0,3 bar', gemeten: '0,3 bar' });
     zet(r, 'Dieselmotor', 'Het 100% debiet punt', { vereist: '5.000 l/min @ 9,0 bar', gemeten: '5.050 l/min @ 9,2 bar' });
     ja(r.basisinfo, { 'Nul-opname op locatie': ['Nee', ''] });
-    ja(r.samenvatting, { 'Schuimvormend middel en schuimbijmenging in nominale staat': ['n.v.t.', ''], 'Het leidingnet en de alarmkleppen zijn in nominale staat': ['Nee', 'Luchtlekkage K2, ijsvorming vriescel 2'], 'Brand- en storingsmeldingen en doormeldingen worden correct gesignaleerd en gemeld': ['Nee', 'Lagedrukmelding K2 komt niet door bij PAC'] });
+    ja(r.samenvatting, { 'Schuimvormend middel en schuimbijmenging in nominale staat': ['n.v.t.', ''], 'Het leidingnet en de alarmkleppen zijn in nominale staat': ['Nee', 'Luchtlekkage droge alarmklep 1, ijsvorming vriescel 2'], 'Brand- en storingsmeldingen en doormeldingen worden correct gesignaleerd en gemeld': ['Nee', 'Lagedrukmelding droge alarmklep 1 komt niet door bij PAC'] });
     r.werkendeStaat = 'Ja'; r.brandSindsVorige = 'Nee';
     r.gebreken = [
-      gebrek('N', 'Storingsmelding "luchtdruk laag" droge klep K2 komt niet door bij PAC', 'Pomphuis', 'Doormelding herstellen i.s.m. installateur BMI; tot herstel dagelijkse controle luchtdruk door beheerder', 'Direct', true),
-      gebrek('W', 'Luchtlekkage droog leidingnet K2 (0,3 bar/uur)', 'Vriescel 1–3', 'Lekdetectie uitvoeren en lekkage herstellen', '1 maand', false),
+      gebrek('N', 'Storingsmelding "luchtdruk laag" droge alarmklep 1 komt niet door bij PAC', 'Pomphuis', 'Doormelding herstellen i.s.m. installateur BMI; tot herstel dagelijkse controle luchtdruk door beheerder', 'Direct', true),
+      gebrek('W', 'Luchtlekkage droog leidingnet droge alarmklep 1 (0,3 bar/uur)', 'Vriescel 1–3', 'Lekdetectie uitvoeren en lekkage herstellen', '1 maand', false),
       gebrek('W', 'IJsvorming rond leiding bij deurdoorvoer vriescel 2', 'Vriescel 2', 'Doorvoer afdichten / tracing controleren', '1 maand', false)
     ];
-    r.actiesEigenaar = 'Direct opdracht geven tot herstel van de doormelding (BMI-installateur). Tot herstel: dagelijkse controle luchtdruk K2 en registratie in het logboek.';
-    r.samenvattingTekst = 'Jaarlijks onderhoud uitgevoerd. De doormelding van de lagedruksignalering K2 functioneert niet; de beheerder is hierover direct geïnformeerd.';
+    r.actiesEigenaar = 'Direct opdracht geven tot herstel van de doormelding (BMI-installateur). Tot herstel: dagelijkse controle luchtdruk droge alarmklep 1 en registratie in het logboek.';
+    r.samenvattingTekst = 'Jaarlijks onderhoud uitgevoerd. De doormelding van de lagedruksignalering droge alarmklep 1 functioneert niet; de beheerder is hierover direct geïnformeerd.';
     r.conclusie = C[1].naam; r.uren = '7,5';
     r.onderaannemers = [{ bedrijf: 'Noordpomp Service', werkzaamheden: 'Onderhoud dieselpompset', datum: a.datum, rapportnummer: 'NPS-4471' }];
     r.handtekeningMonteur = sig(M[2]);
@@ -493,26 +521,26 @@ function voorbeeldData() {
     const a = afspraak(KL[3], -30, '07:00', '17:00', 'Jaarlijks + meerjaarlijks onderhoud', M[0], 'Uitgevoerd', 'Jaarlijks + 3-jaarlijks onderhoud: revisie droge kleppen, full flow test, luchtdichtheid', 'Met 2 monteurs; druktank aftappen vooraf afstemmen.');
     const r = nieuw(KL[3], a, 'Jaarlijks + meerjaarlijks onderhoud', M[0]);
     alles(r);
-    zet(r, 'K2', 'Afsluiter in juiste operationele stand', { status: 'afw', opmerking: 'Sectieafsluiter onder K2 GESLOTEN aangetroffen — direct geopend en geborgd' });
-    zet(r, 'K2', 'Test stand signalering', { status: 'afw', opmerking: 'Standbewaking defect: gesloten stand werd niet gesignaleerd' });
-    zet(r, 'K1', 'Werking getest door: Op nat geslagen', { vereist: '≤ 60 s', gemeten: '38 s' });
-    zet(r, 'K2', 'Werking getest door: Op nat geslagen', { vereist: '≤ 60 s', gemeten: '44 s (na openen afsluiter)' });
+    zet(r, 'Droge alarmklep 2,', 'Afsluiter in juiste operationele stand', { status: 'afw', opmerking: 'Sectieafsluiter onder droge alarmklep 2 GESLOTEN aangetroffen — direct geopend en geborgd' });
+    zet(r, 'Droge alarmklep 2,', 'Test stand signalering', { status: 'afw', opmerking: 'Standbewaking defect: gesloten stand werd niet gesignaleerd' });
+    zet(r, 'Droge alarmklep 1,', 'Werking getest door: Op nat geslagen', { vereist: '≤ 60 s', gemeten: '38 s' });
+    zet(r, 'Droge alarmklep 2,', 'Werking getest door: Op nat geslagen', { vereist: '≤ 60 s', gemeten: '44 s (na openen afsluiter)' });
     zet(r, 'Leidingnet', 'Beschadiging sprinklers', { status: 'afw', opmerking: 'Niveau -2 rijbaan B: 6 sprinklers beschadigd door aanrijding' });
     zet(r, 'Druktank', 'X-jaarlijkse controle op inwendige', { status: 'afw', opmerking: 'Lichte corrosie onderzijde, coating plaatselijk beschadigd' });
-    zet(r, 'Leidingnet', '1 x per 3 jaar controle op luchtdichtheid', { vereist: '≤ 0,1 bar/2h', gemeten: 'K1 0,05 · K2 0,07 bar/2h' });
+    zet(r, 'Leidingnet', '1 x per 3 jaar controle op luchtdichtheid', { vereist: '≤ 0,1 bar/2h', gemeten: 'klep 1: 0,05 · klep 2: 0,07 bar/2h' });
     zet(r, 'Drinkwateraansluiting', 'Meting bij nul opbrengst', { vereist: '≥ 4,0 bar', gemeten: '4,8 bar' });
     r.matrix.forEach(x => { if (x.jaren <= 3) { x.laatst = a.datum; x.volgende = addYears(a.datum, x.jaren); x.uitgevoerd = true; } });
-    ja(r.basisinfo); ja(r.samenvatting, { 'Schuimvormend middel en schuimbijmenging in nominale staat': ['n.v.t.', ''], 'Het leidingnet en de alarmkleppen zijn in nominale staat': ['Nee', 'Afsluiter K2 dicht aangetroffen, sprinklers beschadigd'] });
+    ja(r.basisinfo); ja(r.samenvatting, { 'Schuimvormend middel en schuimbijmenging in nominale staat': ['n.v.t.', ''], 'Het leidingnet en de alarmkleppen zijn in nominale staat': ['Nee', 'Afsluiter droge alarmklep 2 dicht aangetroffen, sprinklers beschadigd'] });
     r.werkendeStaat = 'Ja'; r.brandSindsVorige = 'Nee';
     r.gebreken = [
-      gebrek('N', 'Sectieafsluiter K2 gesloten aangetroffen — niveau -3 was onbeschermd', 'Kleppenruimte niveau -3', 'Afsluiter direct geopend en geborgd; eigenaar en verzekeraar geïnformeerd', 'Direct', true, true),
-      gebrek('N', 'Standbewaking sectieafsluiter K2 defect', 'Kleppenruimte niveau -3', 'Standschakelaar vervangen', 'Binnen 1 week', true),
+      gebrek('N', 'Sectieafsluiter droge alarmklep 2 gesloten aangetroffen — niveau -3 was onbeschermd', 'Kleppenruimte niveau -3', 'Afsluiter direct geopend en geborgd; eigenaar en verzekeraar geïnformeerd', 'Direct', true, true),
+      gebrek('N', 'Standbewaking sectieafsluiter droge alarmklep 2 defect', 'Kleppenruimte niveau -3', 'Standschakelaar vervangen', 'Binnen 1 week', true),
       gebrek('N', '6 sprinklers beschadigd door aanrijding', 'Niveau -2, rijbaan B', 'Sprinklers vervangen; beschermkorven/hoogtebalk aanbrengen', '2 weken', true),
       gebrek('W', 'Coating druktank plaatselijk beschadigd', 'Pompruimte', 'Coating herstellen', '12 maanden', false)
     ];
-    r.actiesEigenaar = 'Verzekeraar informeren over de periode dat niveau -3 onbeschermd was. Opdracht verstrekken voor herstel standbewaking K2 en vervanging sprinklers. Hoogtebalk bij inrit niveau -2 plaatsen.';
+    r.actiesEigenaar = 'Verzekeraar informeren over de periode dat niveau -3 onbeschermd was. Opdracht verstrekken voor herstel standbewaking droge alarmklep 2 en vervanging sprinklers. Hoogtebalk bij inrit niveau -2 plaatsen.';
     r.opmerkingen = 'De meerjaarlijkse werkzaamheden (revisie droge kleppen, versnellers, full flow test, luchtdichtheid) zijn uitgevoerd en in de onderhoudsmatrix bijgewerkt.';
-    r.samenvattingTekst = 'Tijdens het onderhoud is de sectieafsluiter van K2 gesloten aangetroffen zonder signalering door een defecte standbewaking. De afsluiter is direct geopend en geborgd. De installatie is in werkende staat achtergelaten met afsluiters in de juiste stand; herstel van de standbewaking en de sprinklers kan niet wachten tot het volgende onderhoud.';
+    r.samenvattingTekst = 'Tijdens het onderhoud is de sectieafsluiter van droge alarmklep 2 gesloten aangetroffen zonder signalering door een defecte standbewaking. De afsluiter is direct geopend en geborgd. De installatie is in werkende staat achtergelaten met afsluiters in de juiste stand; herstel van de standbewaking en de sprinklers kan niet wachten tot het volgende onderhoud.';
     r.conclusie = C[1].naam;
     r.materialen = [{ omschrijving: 'Revisieset droge alarmklep DN150', aantal: '2' }, { omschrijving: 'Revisieset versneller', aantal: '2' }, { omschrijving: 'Kettingslot + label afsluiter', aantal: '1' }];
     r.uren = '18'; r.status = 'Definitief'; r.deskundige = M[0]; r.naamKlant = 'R. Hendriks'; r.referentie = 'Melding 26-0412'; r.volgendOnderhoud = D(335);
@@ -531,8 +559,8 @@ function voorbeeldData() {
     r.referentie = 'WV-3391';
     a.rapportId = r.id; db.rapporten.push(r);
   }
-  afspraak(KL[3], 5, '09:00', '12:00', 'Storing / reparatie', M[0], 'Gepland', 'Standbewaking K2 vervangen + 6 sprinklers', 'Materialen besteld, levering dag van tevoren.');
-  afspraak(KL[2], 9, '08:30', '13:00', 'Storing / reparatie', M[2], 'Gepland', 'Lekdetectie droog net K2 + herstel doormelding', 'Samen met BMI-installateur.');
+  afspraak(KL[3], 5, '09:00', '12:00', 'Storing / reparatie', M[0], 'Gepland', 'Standbewaking droge alarmklep 2 vervangen + 6 sprinklers', 'Materialen besteld, levering dag van tevoren.');
+  afspraak(KL[2], 9, '08:30', '13:00', 'Storing / reparatie', M[2], 'Gepland', 'Lekdetectie droog net droge alarmklep 1 + herstel doormelding', 'Samen met BMI-installateur.');
   afspraak(KL[1], 5, '10:00', '12:00', '(Twee)wekelijkse test en controle', M[1], 'Gepland', 'Tweewekelijkse test', '');
   afspraak(KL[0], 12, '13:00', '15:00', 'Offerte / opname', M[1], 'Bevestigd', 'Opname uitbreiding hal 4 (nieuwe stellingen)', '');
   afspraak(KL[4], 30, '07:30', '16:00', 'Inwendig leidingonderzoek', M[0], 'Gepland', 'Inwendig leidingonderzoek natte secties (Bijlage 4)', 'Onderzoeksplan versturen naar beheerder.');
