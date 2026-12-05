@@ -19,7 +19,23 @@ async function load() {
     db = JSON.parse(localStorage.getItem('sprinklertechniek') || 'null');
   }
   if (!db || !db.instellingen) { db = voorbeeldData(); save(true); }
+  else if ((db.versie || 1) < DATA_VERSIE) migreerNaarV2();
   migrate();
+}
+/* Oude opzet (kwartaal/halfjaar) → TB 80-2025 opzet */
+function migreerNaarV2() {
+  const voorbeeldNamen = ['LogiTrans Benelux B.V.', 'Hotel De Wolken B.V.', 'Koelhuis Noord B.V.', 'Vastgoed Centrum Parkeren B.V.', 'Kunststofverwerking Twente B.V.'];
+  const oud = db;
+  if (oud.klanten.every(k => voorbeeldNamen.includes(k.naam))) { db = voorbeeldData(); db.instellingen.bedrijf = Object.assign(db.instellingen.bedrijf, oud.instellingen.bedrijf || {}); db.instellingen.kleur = oud.instellingen.kleur || db.instellingen.kleur; save(true); return; }
+  db = { versie: DATA_VERSIE, instellingen: standaardInstellingen(), sjabloon: standaardSjabloon(), matrixTaken: standaardMatrixTaken(), klanten: oud.klanten, afspraken: oud.afspraken, rapporten: [], archiefV1: oud.rapporten };
+  Object.assign(db.instellingen.bedrijf, oud.instellingen.bedrijf || {}); db.instellingen.kleur = oud.instellingen.kleur || db.instellingen.kleur;
+  if (oud.instellingen.monteurs) db.instellingen.monteurs = oud.instellingen.monteurs;
+  db.klanten.forEach(k => k.objecten.forEach(o => {
+    (o.kleppen || []).forEach(x => { const t = (x.type || '').toLowerCase(); x.soort = x.soort || (t.includes('droog') || t.includes('droge') ? 'droog' : t.includes('pre') ? 'preaction' : t.includes('deluge') ? 'deluge' : 'nat'); });
+    o.beheerder = o.beheerder || { naam: (o.installatie || {}).beheerder || '' }; o.matrix = o.matrix || bouwMatrix(db, o); o.beschikbaarheid = o.beschikbaarheid || [];
+  }));
+  save(true);
+  setTimeout(() => alert('De app is bijgewerkt naar TB 80-2025. Je klanten en afspraken zijn behouden; oude rapporten (oude opzet) staan als archief in de back-up.'), 300);
 }
 function migrate() {
   const def = standaardInstellingen();
@@ -27,6 +43,8 @@ function migrate() {
   for (const k in def.bedrijf) if (db.instellingen.bedrijf[k] === undefined) db.instellingen.bedrijf[k] = def.bedrijf[k];
   for (const k in def.rapport) if (db.instellingen.rapport[k] === undefined) db.instellingen.rapport[k] = def.rapport[k];
   db.sjabloon = db.sjabloon || standaardSjabloon();
+  db.matrixTaken = db.matrixTaken || standaardMatrixTaken();
+  db.versie = DATA_VERSIE;
   ['klanten', 'afspraken', 'rapporten'].forEach(k => db[k] = db[k] || []);
 }
 function setSaved(t, err) { const el = $('#savestate'); el.textContent = t; el.classList.toggle('err', !!err); }
@@ -83,7 +101,7 @@ const field = (label, path, type = 'text', extra = '') => {
   return `<label class="f ${extra}">${label}<input type="${type}" data-f="${path}"></label>`;
 };
 function confirmDel(tekst) { return confirm(tekst || 'Weet je zeker dat je dit wilt verwijderen?'); }
-function toast(t) { const d = document.createElement('div'); d.textContent = t; Object.assign(d.style, { position: 'fixed', bottom: '20px', right: '20px', background: '#222', color: '#fff', padding: '10px 16px', borderRadius: '8px', zIndex: 99 }); document.body.appendChild(d); setTimeout(() => d.remove(), 2200); }
+function toast(t) { const d = document.createElement('div'); d.className = 'no-print'; d.textContent = t; Object.assign(d.style, { position: 'fixed', bottom: '20px', right: '20px', background: '#222', color: '#fff', padding: '10px 16px', borderRadius: '8px', zIndex: 99 }); document.body.appendChild(d); setTimeout(() => d.remove(), 2200); }
 
 /* Generieke bewerkbare tabel */
 function tableEditor(el, rows, cols, o = {}) {
@@ -96,13 +114,14 @@ function tableEditor(el, rows, cols, o = {}) {
     return `<input type="${ty}" data-k="${c.key}" value="${esc(v)}" placeholder="${esc(c.ph || '')}">`;
   };
   const draw = () => {
-    el.innerHTML = `<table class="tbl edit"><thead><tr>${cols.map(c => `<th${c.w ? ` style="width:${c.w}"` : ''}>${c.label}</th>`).join('')}<th class="act"></th></tr></thead><tbody>${rows.length ? rows.map((r, i) => `<tr data-i="${i}">${cols.map(c => `<td>${cell(c, r[c.key])}</td>`).join('')}<td class="act">${o.move ? `<button class="ic" data-up title="Omhoog">↑</button><button class="ic" data-down title="Omlaag">↓</button>` : ''}<button class="ic" data-del title="Verwijderen">✕</button></td></tr>`).join('') : `<tr><td colspan="${cols.length + 1}" class="empty">${o.empty || 'Nog geen regels'}</td></tr>`}</tbody></table>
+    el.innerHTML = `<table class="tbl edit"><thead><tr>${cols.map(c => `<th${c.w ? ` style="width:${c.w}"` : ''}>${c.label}</th>`).join('')}<th class="act"></th></tr></thead><tbody>${rows.length ? rows.map((r, i) => `<tr data-i="${i}" class="${o.rowClass ? o.rowClass(r) : ''}">${cols.map(c => `<td>${cell(c, r[c.key])}</td>`).join('')}<td class="act">${o.move ? `<button class="ic" data-up title="Omhoog">↑</button><button class="ic" data-down title="Omlaag">↓</button>` : ''}<button class="ic" data-del title="Verwijderen">✕</button></td></tr>`).join('') : `<tr><td colspan="${cols.length + 1}" class="empty">${o.empty || 'Nog geen regels'}</td></tr>`}</tbody></table>
     <div class="btn-row" style="margin-top:8px"><button class="btn sm ghost" data-add>+ ${o.addLabel || 'Regel toevoegen'}</button>${o.extraButtons || ''}</div>`;
   };
   const upd = e => {
     const t = e.target, k = t.dataset.k; if (!k) return;
     const i = +t.closest('tr').dataset.i;
-    rows[i][k] = t.type === 'checkbox' ? t.checked : t.value; save(); o.onChange && o.onChange();
+    rows[i][k] = t.type === 'checkbox' ? t.checked : t.type === 'number' ? (t.value === '' ? '' : Number(t.value)) : t.value; save();
+    if (o.onChange && o.onChange(rows[i], k) === true && e.type === 'change') draw();
   };
   el.oninput = upd; el.onchange = upd;
   el.onclick = e => {
@@ -179,8 +198,8 @@ function viewDashboard() {
   const dezeWeek = komend.filter(a => a.datum <= week);
   const concept = db.rapporten.filter(r => r.status !== 'Definitief');
   const open = [];
-  db.rapporten.forEach(r => (r.tekortkomingen || []).forEach(tk => { if (!tk.hersteld) open.push({ r, tk }); }));
-  const order = { E: 0, T: 1, A: 2 };
+  db.rapporten.forEach(r => (r.gebreken || []).forEach(tk => { if (!tk.hersteld) open.push({ r, tk }); }));
+  const order = { N: 0, W: 1 };
   open.sort((a, b) => (order[a.tk.categorie] ?? 9) - (order[b.tk.categorie] ?? 9));
   const zonderRapport = db.afspraken.filter(a => a.datum <= t && !a.rapportId && a.status !== 'Geannuleerd' && !/offerte/i.test(a.type));
   app.innerHTML = `
@@ -189,15 +208,16 @@ function viewDashboard() {
   <div class="stats">
     <div class="stat"><b>${dezeWeek.length}</b><span>Afspraken komende 7 dagen</span></div>
     <div class="stat"><b>${concept.length}</b><span>Rapporten in concept</span></div>
-    <div class="stat" style="border-left-color:var(--bad)"><b>${open.filter(o => o.tk.categorie === 'E').length} / ${open.length}</b><span>Ernstige / open tekortkomingen</span></div>
+    <div class="stat" style="border-left-color:var(--bad)"><b>${open.filter(o => o.tk.categorie === 'N').length} / ${open.length}</b><span>Gebreken: kan niet wachten / totaal open</span></div>
     <div class="stat"><b>${db.klanten.length}</b><span>Klanten (${db.klanten.reduce((n, k) => n + k.objecten.length, 0)} objecten)</span></div>
   </div>
   <div class="cols">
     <div class="card"><h2>Komende afspraken<span class="sp"></span><a href="#/planning" class="btn sm ghost">Planning</a></h2>
       ${komend.slice(0, 8).map(afspraakRegel).join('') || '<div class="empty">Geen komende afspraken</div>'}</div>
     <div>
-      <div class="card"><h2>Openstaande tekortkomingen</h2>
-        ${open.length ? `<table class="tbl click"><thead><tr><th>Cat.</th><th>Omschrijving</th><th>Klant</th><th>Termijn</th></tr></thead><tbody>${open.slice(0, 10).map(({ r, tk }) => `<tr data-r="${r.id}"><td><span class="badge" style="background:${catBy(tk.categorie).kleur};color:#fff">${esc(catBy(tk.categorie).naam)}</span></td><td>${esc(tk.omschrijving)}</td><td>${esc(klantById(r.klantId)?.naam)}</td><td>${esc(tk.termijn)}</td></tr>`).join('')}</tbody></table>` : '<div class="empty">Geen openstaande tekortkomingen 🎉</div>'}
+      ${vervalKaart()}
+      <div class="card"><h2>Openstaande gebreken</h2>
+        ${open.length ? `<table class="tbl click"><thead><tr><th>Categorie</th><th>Omschrijving</th><th>Klant</th><th>Termijn</th></tr></thead><tbody>${open.slice(0, 10).map(({ r, tk }) => `<tr data-r="${r.id}"><td><span class="badge" style="background:${catBy(tk.categorie).kleur};color:#fff">${esc(catBy(tk.categorie).kort || catBy(tk.categorie).naam)}</span></td><td>${esc(tk.omschrijving)}</td><td>${esc(klantById(r.klantId)?.naam)}</td><td>${esc(tk.termijn)}</td></tr>`).join('')}</tbody></table>` : '<div class="empty">Geen openstaande gebreken 🎉</div>'}
       </div>
       <div class="card"><h2>Rapporten in concept</h2>
         ${concept.map(r => `<div class="list-item" style="cursor:pointer" data-r="${r.id}"><div class="grow"><b>${esc(r.nummer)}</b> — ${esc(klantById(r.klantId)?.naam)}<div class="hint">${esc(r.onderhoudsType)} · ${fmtD(r.datum)} · ${voortgang(r).pct}% ingevuld</div><div class="progress"><div style="width:${voortgang(r).pct}%"></div></div></div><span class="badge warn">Concept</span></div>`).join('') || '<div class="empty">Alle rapporten zijn definitief</div>'}
@@ -209,6 +229,7 @@ function viewDashboard() {
   $('#nw-r').onclick = () => nieuwRapportModal();
   $$('[data-r]', app).forEach(el => el.onclick = () => location.hash = '#/rapport/' + el.dataset.r);
   $$('[data-a]', app).forEach(el => el.onclick = () => afspraakModal(el.dataset.a));
+  $$('[data-k]', app).forEach(el => el.onclick = () => location.hash = '#/klant/' + el.dataset.k);
 }
 function afspraakRegel(a) {
   const k = klantById(a.klantId), o = objById(k, a.objectId), d = parseD(a.datum);
@@ -329,7 +350,7 @@ function viewRapporten() {
     const z = ui.rapZoek.toLowerCase();
     const rows = db.rapporten.filter(r => (!ui.rapStatus || r.status === ui.rapStatus) && (!z || [r.nummer, klantById(r.klantId)?.naam, klantById(r.klantId)?.plaats, r.onderhoudsType, r.monteur].join(' ').toLowerCase().includes(z))).sort((a, b) => b.datum.localeCompare(a.datum) || b.nummer.localeCompare(a.nummer));
     $('#lst').innerHTML = `<table class="tbl click"><thead><tr><th>Nummer</th><th>Datum</th><th>Klant / object</th><th>Type</th><th>Monteur</th><th>Voortgang</th><th>Conclusie</th><th>Status</th><th></th></tr></thead><tbody>
-    ${rows.map(r => { const k = klantById(r.klantId), v = voortgang(r), open = (r.tekortkomingen || []).filter(t => !t.hersteld).length; return `<tr data-r="${r.id}"><td><b>${esc(r.nummer)}</b></td><td>${fmtD(r.datum)}</td><td><b>${esc(k?.naam || '—')}</b><div class="hint">${esc(objById(k, r.objectId)?.naam || '')}</div></td><td>${esc(r.onderhoudsType)}</td><td>${esc(r.monteur)}</td><td style="min-width:110px">${v.ing}/${v.tot}${v.afw ? ` · <span style="color:var(--bad)">${v.afw} afw.</span>` : ''}<div class="progress"><div style="width:${v.pct}%"></div></div></td><td>${r.conclusie ? `<span class="badge" style="background:${conclKleur(r.conclusie)};color:#fff" title="${esc(r.conclusie)}">${esc(r.conclusie.split(/[;—]/)[0].slice(0, 32))}</span>` : '—'}${open ? `<div class="hint">${open} open tekortk.</div>` : ''}</td><td>${statusBadge(r.status)}</td><td class="act"><a class="btn sm ghost" href="#/print/${r.id}" onclick="event.stopPropagation()">PDF</a></td></tr>`; }).join('') || '<tr><td colspan="9" class="empty">Geen rapporten gevonden</td></tr>'}</tbody></table>`;
+    ${rows.map(r => { const k = klantById(r.klantId), v = voortgang(r), open = (r.gebreken || []).filter(t => !t.hersteld).length; return `<tr data-r="${r.id}"><td><b>${esc(r.nummer)}</b></td><td>${fmtD(r.datum)}</td><td><b>${esc(k?.naam || '—')}</b><div class="hint">${esc(objById(k, r.objectId)?.naam || '')}</div></td><td>${esc(r.onderhoudsType)}</td><td>${esc(r.monteur)}</td><td style="min-width:110px">${v.ing}/${v.tot}${v.afw ? ` · <span style="color:var(--bad)">${v.afw} afw.</span>` : ''}<div class="progress"><div style="width:${v.pct}%"></div></div></td><td>${r.conclusie ? `<span class="badge" style="background:${conclKleur(r.conclusie)};color:#fff" title="${esc(r.conclusie)}">${esc(r.conclusie.split(/[,;—]/)[0].slice(0, 40))}</span>` : '—'}${open ? `<div class="hint">${open} open gebrek(en)</div>` : ''}</td><td>${statusBadge(r.status)}</td><td class="act"><a class="btn sm ghost" href="#/print/${r.id}" onclick="event.stopPropagation()">PDF</a></td></tr>`; }).join('') || '<tr><td colspan="9" class="empty">Geen rapporten gevonden</td></tr>'}</tbody></table>`;
     $$('[data-r]', app).forEach(el => el.onclick = () => location.hash = '#/rapport/' + el.dataset.r);
   };
   draw();
@@ -365,86 +386,199 @@ function nieuwRapportModal(vooraf = {}) {
   };
 }
 
+/* ---------- TB 80 hulpfuncties ---------- */
+const JNN = ['Ja', 'Nee', 'n.v.t.'];
+function maandenVerschil(a, b) { const A = parseD(a), B = parseD(b); return (A.getFullYear() - B.getFullYear()) * 12 + (A.getMonth() - B.getMonth()) + (A.getDate() - B.getDate()) / 31; }
+/* TB 80 §7.2: >2 mnd na vervaldatum = voldoet niet; >2 mnd ervoor = vervaldatum schuift naar voren */
+function vervalStatus(datum, verval) {
+  if (!verval) return { cls: '', txt: 'Geen vervaldatum vastgelegd' };
+  if (!datum) datum = todayIso();
+  const m = maandenVerschil(datum, verval);
+  if (m > 2) return { cls: 'bad', txt: 'Meer dan 2 maanden na vervaldatum — voldoet niet (TB 80 §7.2)' };
+  if (m > 0) return { cls: 'warn', txt: 'Na vervaldatum, binnen 2 maanden' };
+  if (m < -2) return { cls: 'info', txt: 'Meer dan 2 maanden vóór vervaldatum — vervaldatum schuift naar voren' };
+  return { cls: 'ok', txt: 'Binnen termijn vervaldatum' };
+}
+function vervalKaart() {
+  const t = todayIso(), rows = [];
+  db.klanten.forEach(k => k.objecten.forEach(o => { if (o.vervaldatum) rows.push({ k, o, d: maandenVerschil(o.vervaldatum, t) }); }));
+  const rel = rows.filter(x => x.d < 3).sort((a, b) => a.o.vervaldatum.localeCompare(b.o.vervaldatum));
+  return `<div class="card"><h2>Vervaldata jaarlijks onderhoud <span class="badge red">TB 80 §7.2</span></h2>
+    ${rel.length ? rel.map(({ k, o }) => { const st = vervalStatus(t, o.vervaldatum); const gepland = db.afspraken.find(a => a.objectId === o.id && a.datum >= t && /jaarlijks/i.test(a.type) && a.status !== 'Geannuleerd');
+      return `<div class="list-item" style="cursor:pointer" data-k="${k.id}"><div class="grow"><b>${esc(k.naam)}</b> <span class="hint">${esc(o.naam)}</span><div class="hint">Vervaldatum ${fmtD(o.vervaldatum)} · ${gepland ? 'gepland op ' + fmtD(gepland.datum) : '<b style="color:var(--bad)">nog niet ingepland</b>'}</div></div><span class="badge ${st.cls === 'ok' ? 'info' : st.cls}">${st.cls === 'ok' ? 'Binnenkort' : st.cls === 'warn' ? 'Vervallen' : st.cls === 'bad' ? 'Te laat' : 'Ruim op tijd'}</span></div>`; }).join('')
+    : '<div class="empty">Geen vervaldata binnen 3 maanden</div>'}
+    <p class="hint" style="margin-bottom:0">Onderhoud dat meer dan 2 maanden na de vervaldatum wordt voltooid voldoet niet aan TB 80.</p></div>`;
+}
+function beschikbaarheid(o, jaar) {
+  const H = (jaar % 4 === 0 && (jaar % 100 !== 0 || jaar % 400 === 0)) ? 8784 : 8760;
+  const tot = Number((o.installatie || {}).aantalSprinklers) || 0;
+  let som = 0;
+  (o.beschikbaarheid || []).filter(e => (e.datum || '').startsWith(String(jaar))).forEach(e => { const R = tot ? Math.min(1, (Number(e.sprinklers) || 0) / tot) : 1; som += R * (Number(String(e.uren).replace(',', '.')) || 0); });
+  return { H, som, pct: (H - som) / H * 100 };
+}
+const instVelden = pre => `${field('Systeemtype', pre + 'systeem', S().systeemTypes)}${field('Aangelegd volgens (voorschrift)', pre + 'ontwerpnorm')}${field('Gevarenklasse', pre + 'gevarenklasse')}
+    ${field('Bouwjaar', pre + 'bouwjaar', 'number')}${field('Aantal sprinklers', pre + 'aantalSprinklers', 'number')}${field('Watervoorziening', pre + 'watervoorziening')}
+    ${field('Pomp(en)', pre + 'pompen')}${field('Doormelding naar', pre + 'doormelding')}${field('Installatiecertificaat nr.', pre + 'certificaat')}
+    ${field('Inspectie-instelling', pre + 'inspectie')}${field('Laatste inspectie', pre + 'laatsteInspectie', 'date')}${field('Vereiste installatiebeschikbaarheid (%)', pre + 'beschikbaarheidEis')}`;
+function compCheckboxes(pre) {
+  const groepen = {};
+  S().componenten.forEach(c => (groepen[c.groep || 'Overig'] = groepen[c.groep || 'Overig'] || []).push(c));
+  return `<div class="compgrid">${Object.entries(groepen).map(([g, cs]) => `<div><b class="hint">${esc(g)}</b>${cs.map(c => `<label class="chk"><input type="checkbox" data-f="${pre}comp.${c.code}">${esc(c.naam)}</label>`).join('')}</div>`).join('')}</div>`;
+}
+
+/* ================= RAPPORT (TB 80-2025 Bijlage 3) ================= */
 function viewRapport(id) {
   const r = db.rapporten.find(x => x.id === id);
   if (!r) { app.innerHTML = '<div class="card">Rapport niet gevonden. <a href="#/rapporten">Terug</a></div>'; return; }
   const k = klantById(r.klantId), o = objById(k, r.objectId);
-  const ints = S().intervallen.map(i => ({ v: i.code, l: i.code }));
+  const mon = S().monteurs.map(m => m.naam);
+  const vs = vervalStatus(r.datum, r.vervaldatum);
   app.innerHTML = `
   <div class="sticky-actions"><div class="head" style="margin:0">
     <a href="#/rapporten" class="btn ghost sm">← Rapporten</a>
-    <div><h1>${esc(r.nummer)}</h1><div class="sub">${esc(k?.naam || '—')} · ${esc(o?.naam || '')}</div></div>
+    <div><h1>${esc(r.nummer)}</h1><div class="sub">${esc(k?.naam || '—')} · ${esc(o?.naam || '')} · ${esc(r.onderhoudsType)}</div></div>
     <span id="vg" class="hint"></span><div class="sp"></div>
     <button class="btn ghost sm" id="dup">Dupliceren</button><button class="btn danger sm" id="del">Verwijderen</button>
-    <a class="btn" href="#/print/${r.id}">⤓ Opslaan als PDF</a></div></div>
+    ${r.status !== 'Definitief' ? '<button class="btn ghost" id="afr">✓ Afronden</button>' : ''}
+    <a class="btn" href="#/print/${r.id}">⤓ Opslaan als PDF</a></div>
+    <div class="jump"><a data-j="ra">Rapportgegevens</a><a data-j="da">Deel A · Algemeen</a><a data-j="d6">6–10 Bevindingen & gebreken</a><a data-j="db">Deel B · Matrix</a><a data-j="dc">Deel C · Registratiebladen</a><a data-j="dt">11 Verklaring & ondertekening</a></div></div>
 
-  <div class="card"><h2>Rapportgegevens</h2><div class="grid">
-    ${field('Rapportnummer', 'nummer')}${field('Datum onderhoud', 'datum', 'date')}
-    ${field('Onderhoudstype', 'onderhoudsType', S().onderhoudsTypen.map(t => t.naam))}${field('Status', 'status', ['Concept', 'Definitief'])}
-    ${field('Monteur', 'monteur', S().monteurs.map(m => m.naam))}${field('Bestede uren', 'uren')}
-    ${field('Referentie / ordernummer klant', 'referentie')}${field('Aanwezig namens klant', 'aanwezig')}
-    ${field('Volgend onderhoud', 'volgendOnderhoud', 'date')}
+  <div class="card" id="ra"><h2>Rapportgegevens</h2><div class="grid">
+    ${field('Unieke referentie (rapportnummer)', 'nummer')}${field('Onderhoudstype', 'onderhoudsType', S().onderhoudsTypen.map(t => t.naam))}${field('Status', 'status', ['Concept', 'Definitief'])}
+    ${field('Uitgevoerd door (monteur)', 'monteur', mon)}${field('Functie', 'functie')}${field('Geverifieerd door onderhoudsdeskundige', 'deskundige', mon)}
+    ${field('Onderhoud afgerond op', 'datum', 'date')}${field('Vervaldatum (installatiegebonden)', 'vervaldatum', 'date')}
+    <label class="f">Toets TB 80 §7.2<div style="padding-top:7px"><span class="badge ${vs.cls}">${esc(vs.txt)}</span></div></label>
+    ${field('Bestede uren', 'uren')}${field('Referentie / ordernummer klant', 'referentie')}${field('Volgend onderhoud', 'volgendOnderhoud', 'date')}
     <label class="f">Klant<select id="kl">${opt(db.klanten.map(x => ({ v: x.id, l: x.naam })), r.klantId)}</select></label>
     <label class="f">Object<select id="ob">${opt((k?.objecten || []).map(x => ({ v: x.id, l: x.naam })), r.objectId)}</select></label>
   </div></div>
 
-  <div class="card"><h2>Installatiegegevens<span class="sp"></span><button class="btn sm ghost" id="ovn">↻ Overnemen van object</button></h2>
-    <div class="grid">${instVelden('installatie.')}</div>
-    <div style="margin-top:12px"><b class="hint">Aanwezige componenten</b><div class="btn-row" style="margin-top:6px">${S().componenten.map(c => `<label class="chk"><input type="checkbox" data-f="installatie.comp.${c.code}">${esc(c.naam)}</label>`).join('')}</div></div>
+  <h2 class="deel" id="da">DEEL A — ALGEMEEN</h2>
+  <div class="card"><h2>1 Locatie van het onderhoudsobject<span class="sp"></span><button class="btn sm ghost" id="ovn">↻ Gegevens overnemen van object</button></h2>
+    <div class="cols"><div><h3>Object</h3><p>${esc(o?.naam)}<br>${esc(o?.adres)} ${esc(o?.plaats)}</p></div><div><h3>Opdrachtgever</h3><p>${esc(k?.naam)}<br>${esc(k?.adres)}, ${esc(k?.postcode)} ${esc(k?.plaats)}<br>${esc(k?.contact)} · ${esc(k?.telefoon)}</p></div></div>
+    <h3>Beheerder</h3><div class="grid">${field('Naam', 'beheerder.naam')}${field('Telefoon', 'beheerder.telefoon')}${field('E-mail', 'beheerder.email')}</div>
+    <details style="margin-top:14px"><summary><b>Gegevens VBB-installatie en componenten</b> <span class="hint">(bepalen welke registratiebladen in Deel C komen)</span></summary>
+      <div class="grid" style="margin-top:10px">${instVelden('installatie.')}</div>${compCheckboxes('installatie.')}
+      <p class="hint">Kleppenstations beheer je bij het object (klant › object). Na het wijzigen van componenten: "Opnieuw uit sjabloon" in Deel C.</p></details>
   </div>
+  <div class="card"><h2>2 Algemeen</h2>
+    <div class="grid g2">
+      <label class="f">2.1 Onderhoud uitgevoerd onder productcertificatie (CCV-schema Onderhoud VBB-installaties)<select data-f="productcertificatie">${opt([{ v: 'wel', l: 'Wel' }, { v: 'niet', l: 'Niet' }])}</select></label>
+      <div class="hint" id="cert-txt" style="align-self:end"></div>
+      ${field('2.2 Het volgende onderhoud is uitgevoerd', 'uitgevoerd', 'textarea', 'wide')}
+      <div class="wide hint" id="afg"></div></div>
+    <h3 style="margin-top:12px">2.4 Onderaannemers</h3><div id="oa"></div></div>
+  <div class="card"><h2>3 Uitgangspunten en basisinformatie</h2>
+    ${field('De VBB-installatie is aangelegd en geleverd volgens de volgende documenten', 'documenten', 'textarea', 'wide')}
+    <h3 style="margin-top:12px">Het onderhoud is gebaseerd op de volgende basisinformatie</h3><div id="bi"></div></div>
+  <div class="card"><h2>4 Uitsluitingen</h2>${field('Onderdelen die niet in het onderhoudscontract zijn opgenomen (duidelijke demarcatie)', 'uitsluitingen', 'textarea', 'wide')}</div>
+  <div class="card"><h2>5 Specifieke onderhoudsaandachtspunten</h2><div class="grid g2">
+    <label class="f">Is er sinds het vorige onderhoud brand geweest?<select data-f="brandSindsVorige">${opt(['Ja', 'Nee'], '', '—')}</select></label><div></div>
+    ${field('Aandachtspunten specifiek voor deze VBB-installatie', 'aandachtspunten', 'textarea', 'wide')}</div></div>
 
-  <div class="card"><h2>Onderhoudschecklist <span class="badge red">${esc(S().rapport.norm.split('—')[0].trim())}</span><span class="sp"></span>
-    <button class="btn sm ghost" id="herbouw" title="Checklist opnieuw opbouwen uit sjabloon">↻ Opnieuw uit sjabloon</button><button class="btn sm ghost" id="secadd">+ Sectie</button></h2>
-    <p class="hint" style="margin-top:-6px">Status per controlepunt: <b>Goed</b>, <b>Afwijking</b>, <b>N.v.t.</b> of open. Teksten, interval en opmerkingen zijn direct te bewerken. Bij een afwijking kun je met één klik een tekortkoming aanmaken.</p>
+  <div class="card" id="d6"><h2>6 Samenvatting onderhoudsbevindingen</h2><div id="sv"></div>
+    <div class="grid g2" style="margin-top:12px">
+      <label class="f">Installatie in werkende staat achtergelaten, met afsluiters in de juiste stand?<select data-f="werkendeStaat">${opt(['Ja', 'Nee'], '', '—')}</select></label>
+      <label class="f">Eindoordeel<select data-f="conclusie">${opt(S().conclusies.map(c => c.naam), r.conclusie, '— kies —')}</select></label>
+      ${field('Samenvatting', 'samenvattingTekst', 'textarea', 'wide')}</div></div>
+  <div class="card"><h2>7 / 8 Geconstateerde gebreken</h2>
+    <p class="hint">Categorie bepaalt de plek in het rapport: <b>7 — kan wachten</b> tot het volgende onderhoud, <b>8 — kan niet wachten</b>. Vink "Actie eigenaar" aan om het gebrek ook onder 9 te vermelden.</p><div id="gb"></div></div>
+  <div class="card"><h2>9 Noodzakelijke acties eigenaar (of gedelegeerd beheerder)</h2>${field('Acties', 'actiesEigenaar', 'textarea', 'wide')}<div class="hint" id="ae"></div></div>
+  <div class="card"><h2>10 Opmerkingen naar aanleiding van het uitgevoerde onderhoud</h2>${field('Opmerkingen', 'opmerkingen', 'textarea', 'wide')}</div>
+
+  <h2 class="deel" id="db">DEEL B — ONDERHOUDSPROGRAMMA / MATRIX</h2>
+  <div class="card"><h2>12 Inventarisatie componenten en onderhoudsmatrix<span class="sp"></span><button class="btn sm ghost" id="mxb">↻ Opnieuw uit sjabloon</button></h2>
+    <p class="hint">Per component: wanneer voor het laatst onderhouden en wanneer uiterlijk weer. Vink <b>Nu uitgevoerd</b> aan om de datum van dit rapport als laatste uitvoering te zetten; "Uiterlijk volgende" wordt dan berekend.</p><div id="mx"></div></div>
+
+  <h2 class="deel" id="dc">DEEL C — REGISTRATIEBLADEN</h2>
+  <div class="card"><h2>Registratiebladen per component <span class="badge red">TB 80-2025 Bijlage 3</span><span class="sp"></span>
+    <button class="btn sm ghost" id="herbouw">↻ Opnieuw uit sjabloon</button><button class="btn sm ghost" id="secadd">+ Registratieblad</button></h2>
+    <p class="hint" style="margin-top:-6px">Per punt: <b>Goed</b>, <b>Afwijking</b>, <b>N.v.t.</b> of open. Bij metingen/registraties vul je de <b>vereiste</b> en <b>gemeten</b> waarde in. Een afwijking zet je met één klik om in een gebrek.</p>
+    <div class="toolbar" style="margin:6px 0 12px"><input id="clz" placeholder="Zoek in registratiebladen…"><label class="chk"><input type="checkbox" id="clopen"> Alleen open punten</label></div>
     <div id="cl"></div></div>
+  <div class="card"><h2>Gebruikte materialen / vervangen onderdelen <span class="hint">(aanvulling)</span></h2><div id="mat"></div></div>
 
-  <div class="card"><h2>Kleppenstations</h2><div id="kp"></div></div>
-  <div class="card"><h2>Metingen</h2><div id="mt"></div></div>
-  <div class="card"><h2>Tekortkomingen & aanbevelingen</h2>
-    <div class="hint" style="margin-bottom:8px">${S().categorieen.map(c => `<span class="badge" style="background:${c.kleur};color:#fff">${esc(c.code)} — ${esc(c.naam)}</span> ${esc(c.omschrijving)}`).join('<br>')}</div><div id="tk"></div></div>
-  <div class="card"><h2>Gebruikte materialen / vervangen onderdelen</h2><div id="mat"></div></div>
+  <div class="card" id="dt"><h2>11 Verklaring en ondertekening</h2><p id="verkl" style="background:var(--primary-l);padding:10px 14px;border-radius:8px"></p>
+    <div class="cols">
+      <div><label class="f">Handtekening ${esc(r.deskundige || r.monteur || '')} ${r.functie ? '(' + esc(r.functie) + ')' : ''}</label><canvas class="sig" id="sigM"></canvas><button class="btn sm ghost" id="clrM" style="margin-top:6px">Wissen</button></div>
+      <div>${field('Voor ontvangst namens opdrachtgever/beheerder (naam)', 'naamKlant')}<canvas class="sig" id="sigK" style="margin-top:6px"></canvas><button class="btn sm ghost" id="clrK" style="margin-top:6px">Wissen</button></div>
+    </div><p class="hint">Teken met muis, pen of vinger. De handtekening wordt automatisch opgeslagen.</p></div>`;
 
-  <div class="card"><h2>Conclusie</h2><div class="grid g2">
-    <label class="f wide">Eindoordeel<select data-f="conclusie">${opt(S().conclusies.map(c => c.naam), r.conclusie, '— kies conclusie —')}</select></label>
-    ${field('Samenvatting werkzaamheden en bevindingen', 'samenvatting', 'textarea', 'wide')}
-    ${field('Overige opmerkingen / advies', 'opmerkingen', 'textarea', 'wide')}
-  </div></div>
-
-  <div class="card"><h2>Ondertekening</h2><div class="cols">
-    <div><label class="f">Monteur (${esc(r.monteur || '—')})</label><canvas class="sig" id="sigM"></canvas><button class="btn sm ghost" id="clrM" style="margin-top:6px">Wissen</button></div>
-    <div>${field('Naam opdrachtgever / vertegenwoordiger', 'naamKlant')}<canvas class="sig" id="sigK" style="margin-top:6px"></canvas><button class="btn sm ghost" id="clrK" style="margin-top:6px">Wissen</button></div>
-  </div><p class="hint">Teken met muis, pen of vinger. De handtekening wordt automatisch opgeslagen.</p></div>`;
-
-  bind(app, r, (p) => { if (p === 'monteur' || p === 'nummer') viewRapport(id); if (p.startsWith('installatie.comp')) toast('Tip: gebruik "Opnieuw uit sjabloon" om de checklist aan te passen aan de componenten'); });
-  const vg = () => { const v = voortgang(r); $('#vg').innerHTML = `${v.ing}/${v.tot} gecontroleerd · ${v.afw} afwijking(en)`; };
-  vg();
+  const upd = () => {
+    const v = voortgang(r); $('#vg').innerHTML = `${v.ing}/${v.tot} punten · ${v.afw} afwijking(en)`;
+    $('#cert-txt').textContent = r.productcertificatie === 'niet' ? 'Het onderhoud is niet uitgevoerd onder productcertificatie conform het certificatieschema: Onderhoud VBB installaties.' : 'Het onderhoud is uitgevoerd onder productcertificatie conform Onderhoud VBB-installaties.';
+    $('#afg').innerHTML = `<b>2.3</b> Het onderhoud is afgerond op: <b>${fmtD(r.datum, { day: 'numeric', month: 'long', year: 'numeric' })}</b> door: <b>${esc(r.deskundige || r.monteur || '—')}</b>`;
+    $('#verkl').textContent = verklaring(r);
+    const ae = r.gebreken.filter(g => g.actieEigenaar && !g.hersteld);
+    $('#ae').innerHTML = ae.length ? 'Uit de gebreken (wordt automatisch vermeld): ' + ae.map(g => '• ' + esc(g.omschrijving)).join(' ') : '';
+  };
+  bind(app, r, p => { if (['monteur', 'nummer', 'datum', 'vervaldatum', 'onderhoudsType'].includes(p)) { if (p === 'monteur') r.functie = (S().monteurs.find(m => m.naam === r.monteur) || {}).functie || r.functie; save(); viewRapport(id); return; } upd(); });
+  upd();
+  $$('.jump a', app).forEach(a => a.onclick = () => $('#' + a.dataset.j).scrollIntoView({ behavior: 'smooth', block: 'start' }));
   $('#kl').onchange = e => { r.klantId = e.target.value; r.objectId = klantById(r.klantId).objecten[0]?.id || ''; save(); viewRapport(id); };
   $('#ob').onchange = e => { r.objectId = e.target.value; save(); viewRapport(id); };
-  $('#ovn').onclick = () => { const ob = objById(klantById(r.klantId), r.objectId); if (!ob) return; if (!confirm('Installatiegegevens en kleppenstations overnemen van het object? Ingevulde meetwaarden bij kleppen gaan verloren.')) return; r.installatie = clone(ob.installatie); r.kleppen = ob.kleppen.map(x => ({ nr: x.nr, type: x.type, locatie: x.locatie, sprinklers: x.sprinklers || '', drukBoven: '', drukOnder: '', alarm: '', doormelding: '', opmerking: '' })); save(); viewRapport(id); };
-  $('#herbouw').onclick = () => { if (!confirm('Checklist opnieuw opbouwen uit het sjabloon voor "' + r.onderhoudsType + '"? Bestaande statussen en opmerkingen van gelijke punten blijven behouden.')) return; const oud = {}; r.checklist.forEach(s => s.items.forEach(i => { if (i.bron) oud[i.bron] = i; })); r.checklist = bouwChecklist(db, r.onderhoudsType, r.installatie.comp); r.checklist.forEach(s => s.items.forEach(i => { const x = oud[i.bron]; if (x) { i.status = x.status; i.opmerking = x.opmerking; } })); save(); drawCL(); vg(); };
-  $('#secadd').onclick = () => { r.checklist.push({ id: uid(), titel: 'Nieuwe sectie', items: [{ id: uid(), tekst: '', interval: 'A', status: '', opmerking: '' }] }); save(); drawCL(); };
-  $('#dup').onclick = () => { const n = clone(r); n.id = uid(); n.nummer = volgendRapportNummer(db, todayIso()); n.datum = todayIso(); n.status = 'Concept'; n.afspraakId = ''; n.handtekeningKlant = ''; n.handtekeningMonteur = ''; n.checklist.forEach(s => s.items.forEach(i => { i.status = ''; i.opmerking = ''; })); n.metingen.forEach(m => m.waarde = ''); n.kleppen.forEach(x => Object.assign(x, { drukBoven: '', drukOnder: '', alarm: '', doormelding: '', opmerking: '' })); n.tekortkomingen = n.tekortkomingen.filter(t => !t.hersteld); n.materialen = []; n.conclusie = ''; db.rapporten.push(n); save(); toast('Rapport gedupliceerd (open tekortkomingen meegenomen)'); location.hash = '#/rapport/' + n.id; };
+  $('#ovn').onclick = () => { const ob = objById(klantById(r.klantId), r.objectId); if (!ob || !confirm('Beheerder, installatiegegevens, documenten, uitsluitingen en aandachtspunten overnemen van het object?')) return; r.installatie = clone(ob.installatie); r.beheerder = clone(ob.beheerder || {}); r.documenten = ob.documenten || ''; r.uitsluitingen = ob.uitsluitingen || ''; r.aandachtspunten = ob.aandachtspunten || ''; r.vervaldatum = ob.vervaldatum || ''; save(); viewRapport(id); };
+  $('#afr') && ($('#afr').onclick = () => {
+    const ob = objById(klantById(r.klantId), r.objectId);
+    const jaarlijks = (S().onderhoudsTypen.find(t => t.naam === r.onderhoudsType)?.intervallen || '').includes('J');
+    let nieuweVerval = '';
+    if (ob && jaarlijks) { const basis = r.vervaldatum && maandenVerschil(r.datum, r.vervaldatum) >= -2 ? r.vervaldatum : r.datum; nieuweVerval = addYears(basis, 1); }
+    if (!confirm(`Rapport ${r.nummer} afronden?\n\n• Status wordt Definitief\n• De onderhoudsmatrix (Deel B) wordt opgeslagen bij het object${nieuweVerval ? `\n• Vervaldatum van het object wordt ${fmtD(nieuweVerval)} (TB 80 §7.2)` : ''}`)) return;
+    r.status = 'Definitief';
+    if (ob) { ob.matrix = clone(r.matrix).map(x => ({ ...x, uitgevoerd: false })); if (nieuweVerval) ob.vervaldatum = nieuweVerval; }
+    const a = db.afspraken.find(x => x.id === r.afspraakId); if (a) a.status = 'Uitgevoerd';
+    save(); toast('Rapport afgerond'); viewRapport(id);
+  });
+  $('#dup').onclick = () => { const n = maakRapport(db, { klantId: r.klantId, objectId: r.objectId, type: r.onderhoudsType, datum: todayIso(), monteur: r.monteur }); db.rapporten.push(n); save(); toast('Nieuw rapport op basis van dit object (open gebreken en matrix meegenomen)'); location.hash = '#/rapport/' + n.id; };
   $('#del').onclick = () => { if (!confirmDel('Rapport ' + r.nummer + ' definitief verwijderen?')) return; db.rapporten.splice(db.rapporten.indexOf(r), 1); db.afspraken.forEach(a => { if (a.rapportId === r.id) a.rapportId = ''; }); save(); location.hash = '#/rapporten'; };
 
-  // checklist
+  tableEditor($('#oa'), r.onderaannemers, [{ key: 'bedrijf', label: 'Bedrijf' }, { key: 'werkzaamheden', label: 'Werkzaamheden' }, { key: 'datum', label: 'Datum', type: 'date', w: '150px' }, { key: 'rapportnummer', label: 'Rapportnummer', w: '150px' }], { addLabel: 'Onderaannemer', empty: 'Geen onderaannemers' });
+  tableEditor($('#bi'), r.basisinfo, [{ key: 'tekst', label: 'Basisinformatie' }, { key: 'waarde', label: 'Aanwezig', type: 'select', options: JNN, w: '120px' }, { key: 'opmerking', label: 'Document / datum / opmerking', w: '35%' }], { addLabel: 'Regel' });
+  tableEditor($('#sv'), r.samenvatting, [{ key: 'tekst', label: 'Onderwerp' }, { key: 'waarde', label: 'In orde', type: 'select', options: JNN, w: '120px' }, { key: 'opmerking', label: 'Opmerkingen', w: '40%' }], { addLabel: 'Onderwerp', rowClass: x => x.waarde === 'Nee' ? 'rowbad' : '', onChange: (row, key) => key === 'waarde' });
+  const gbEd = tableEditor($('#gb'), r.gebreken, [
+    { key: 'categorie', label: 'Punt', type: 'select', options: () => S().categorieen.map(c => ({ v: c.code, l: (c.code === 'N' ? '8 — ' : '7 — ') + (c.kort || c.naam) })), w: '170px' },
+    { key: 'omschrijving', label: 'Omschrijving gebrek', type: 'textarea' }, { key: 'locatie', label: 'Locatie', w: '130px' },
+    { key: 'actie', label: 'Actie / advies', type: 'textarea' }, { key: 'termijn', label: 'Termijn', w: '110px' },
+    { key: 'actieEigenaar', label: 'Actie eigenaar', type: 'checkbox', w: '60px' }, { key: 'hersteld', label: 'Hersteld', type: 'checkbox', w: '60px' }],
+    { addLabel: 'Gebrek', empty: 'Geen gebreken geconstateerd', onChange: upd, rowClass: g => g.categorie === 'N' && !g.hersteld ? 'rowbad' : '', newRow: () => ({ id: uid(), categorie: 'W', omschrijving: '', locatie: '', actie: '', termijn: catBy('W').termijn || '', actieEigenaar: false, hersteld: false }) });
+  const mxCls = x => x.volgende && x.volgende < r.datum ? 'rowbad' : (x.volgende && maandenVerschil(x.volgende, r.datum) < 12 ? 'rowwarn' : '');
+  const mxEd = tableEditor($('#mx'), r.matrix, [{ key: 'component', label: 'Component', w: '200px' }, { key: 'taak', label: 'Taak (meerjaarlijks)', type: 'textarea' }, { key: 'jaren', label: 'Freq. (jaar)', type: 'number', w: '80px' }, { key: 'verwijzing', label: 'Verw. TB 80', w: '80px' }, { key: 'laatst', label: 'Laatst onderhouden', type: 'date', w: '150px' }, { key: 'volgende', label: 'Uiterlijk volgende', type: 'date', w: '150px' }, { key: 'uitgevoerd', label: 'Nu uitgevoerd', type: 'checkbox', w: '70px' }],
+    { addLabel: 'Component / taak', move: true, rowClass: mxCls, onChange: (x, key) => { if (!x) return; if (key === 'uitgevoerd' && x.uitgevoerd) x.laatst = r.datum; if (['uitgevoerd', 'laatst', 'jaren'].includes(key)) { x.volgende = addYears(x.laatst, Number(x.jaren)); save(); return true; } } });
+  $('#mxb').onclick = () => { if (!confirm('Matrix opnieuw opbouwen uit het sjabloon (Instellingen › Onderhoudsmatrix)? Ingevulde data van gelijke taken blijven behouden.')) return; const oud = {}; r.matrix.forEach(x => oud[x.component + x.taak] = x); r.matrix.splice(0, r.matrix.length, ...bouwMatrix(db, { installatie: r.installatie, kleppen: objById(k, r.objectId)?.kleppen || [] }).map(x => ({ ...x, ...(oud[x.component + x.taak] ? { laatst: oud[x.component + x.taak].laatst, volgende: oud[x.component + x.taak].volgende } : {}) }))); save(); mxEd.redraw(); };
+  tableEditor($('#mat'), r.materialen, [{ key: 'omschrijving', label: 'Omschrijving' }, { key: 'aantal', label: 'Aantal', w: '100px' }], { addLabel: 'Materiaal' });
+
+  // ---- Deel C checklist ----
+  const ints = S().intervallen.map(i => ({ v: i.code, l: i.code }));
+  const filt = { z: '', open: false };
   const drawCL = () => {
-    const cl = $('#cl');
-    cl.innerHTML = r.checklist.map((s, si) => {
+    let lastGroep = '';
+    $('#cl').innerHTML = r.checklist.map((s, si) => {
       const ok = s.items.filter(i => i.status).length;
-      return `<div class="cl-sec" data-s="${si}"><div class="cl-head"><input value="${esc(s.titel)}" data-st><span class="cl-count">${ok}/${s.items.length}</span>
-        <button class="btn sm ghost" data-allok title="Alle open punten op Goed">Alles goed</button><button class="btn sm ghost" data-allnvt>Sectie n.v.t.</button>
-        <button class="ic" data-sup title="Omhoog">↑</button><button class="ic" data-sdel title="Sectie verwijderen">✕</button></div>
-        ${s.items.map((it, ii) => `<div class="cl-row ${it.status === 'afw' ? 'afw' : ''}" data-i="${ii}">
-          <textarea class="txt" rows="1" data-k="tekst" placeholder="Controlepunt…">${esc(it.tekst)}</textarea>
+      const zichtbaar = it => (!filt.open || !it.status) && (!filt.z || (s.titel + ' ' + it.tekst + ' ' + it.opmerking).toLowerCase().includes(filt.z));
+      const its = s.items.map((it, ii) => [it, ii]).filter(([it]) => zichtbaar(it));
+      if ((filt.z || filt.open) && !its.length) return '';
+      let lastSub = null;
+      const gh = s.groep && s.groep !== lastGroep ? `<div class="cl-groep">REGISTRATIEBLADEN — ${esc(s.groep)}</div>` : ''; lastGroep = s.groep || lastGroep;
+      return gh + `<div class="cl-sec" data-s="${si}"><div class="cl-head">${s.nr ? `<span class="cl-nr">${esc(s.nr)}</span>` : ''}<input value="${esc(s.titel)}" data-st><span class="cl-count">${ok}/${s.items.length}</span>
+        <button class="btn sm ghost" data-allok title="Alle open punten op Goed">Alles goed</button><button class="btn sm ghost" data-allnvt>N.v.t.</button><button class="btn sm ghost" data-dup title="Registratieblad dupliceren (bijv. 2e pompset)">⧉</button>
+        <button class="ic" data-sup title="Omhoog">↑</button><button class="ic" data-sdel title="Registratieblad verwijderen">✕</button></div>
+        ${s.notitie ? `<div class="cl-note">${esc(s.notitie)}</div>` : ''}
+        ${its.map(([it, ii]) => { const sh = it.sub && it.sub !== lastSub ? `<div class="cl-sub">${esc(it.sub)}</div>` : ''; lastSub = it.sub; return sh + `<div class="cl-row ${it.status === 'afw' ? 'afw' : ''}" data-i="${ii}">
+          <div class="cl-t"><span class="cl-l">${esc(it.nr)}</span><textarea class="txt" rows="1" data-k="tekst">${esc(it.tekst)}</textarea></div>
           <select data-k="interval" title="Interval">${opt(ints, it.interval)}</select>
-          <div class="st">${[['ok', '✓ Goed'], ['afw', '✗ Afwijking'], ['nvt', 'N.v.t.'], ['', 'Open']].map(([v, l]) => `<button data-sv="${v}" class="${v || 'open'}${it.status === v ? ' on' : ''}">${l}</button>`).join('')}</div>
-          <textarea rows="1" data-k="opmerking" placeholder="Opmerking / bevinding">${esc(it.opmerking)}</textarea>
-          <div style="white-space:nowrap;text-align:right">${it.status === 'afw' ? '<button class="btn sm ghost" data-tk title="Tekortkoming aanmaken">→ Tekortk.</button>' : ''}<button class="ic" data-idel title="Verwijderen">✕</button></div>
-        </div>`).join('')}
-        <div style="padding:6px 12px;border-top:1px solid var(--line)"><button class="btn sm ghost" data-iadd>+ Controlepunt</button></div></div>`;
-    }).join('') || '<div class="empty">Geen controlepunten — voeg een sectie toe of bouw opnieuw uit sjabloon.</div>';
+          <div class="st">${[['ok', '✓ Goed'], ['afw', '✗ Afw.'], ['nvt', 'N.v.t.'], ['', 'Open']].map(([v, l]) => `<button data-sv="${v}" class="${v || 'open'}${it.status === v ? ' on' : ''}">${l}</button>`).join('')}</div>
+          ${it.soort === 'm' ? `<input data-k="vereist" value="${esc(it.vereist)}" placeholder="Vereist"><input data-k="gemeten" value="${esc(it.gemeten)}" placeholder="Gemeten">` : '<span></span><span></span>'}
+          <textarea rows="1" data-k="opmerking" placeholder="Opmerking">${esc(it.opmerking)}</textarea>
+          <div style="white-space:nowrap;text-align:right">${it.status === 'afw' ? '<button class="btn sm ghost" data-tk title="Gebrek aanmaken">→ Gebrek</button>' : ''}<button class="ic" data-soort title="Wissel controle / meting">${it.soort === 'm' ? '#' : '✓'}</button><button class="ic" data-idel title="Verwijderen">✕</button></div>
+        </div>`; }).join('')}
+        <div style="padding:6px 12px;border-top:1px solid var(--line)"><button class="btn sm ghost" data-iadd>+ Punt</button></div></div>`;
+    }).join('') || '<div class="empty">Geen registratiebladen — controleer de componenten en kies "Opnieuw uit sjabloon".</div>';
   };
   drawCL();
+  $('#clz').oninput = e => { filt.z = e.target.value.toLowerCase(); drawCL(); };
+  $('#clopen').onchange = e => { filt.open = e.target.checked; drawCL(); };
+  $('#herbouw').onclick = () => { if (!confirm('Registratiebladen opnieuw opbouwen uit het sjabloon voor "' + r.onderhoudsType + '" en de componenten/kleppen van dit object? Ingevulde gegevens van gelijke punten blijven behouden.')) return; const ob = objById(k, r.objectId) || {}; const oud = {}; r.checklist.forEach(s => s.items.forEach(i => { if (i.bron) oud[s.titel + '|' + i.bron] = i; })); r.checklist = bouwChecklist(db, r.onderhoudsType, { installatie: r.installatie, kleppen: ob.kleppen || [] }); r.checklist.forEach(s => s.items.forEach(i => { const x = oud[s.titel + '|' + i.bron]; if (x) ['status', 'opmerking', 'vereist', 'gemeten'].forEach(f => i[f] = x[f]); })); save(); drawCL(); upd(); };
+  $('#secadd').onclick = () => { r.checklist.push({ id: uid(), nr: '', titel: 'Nieuw registratieblad', groep: '', items: [{ id: uid(), nr: 'a', sub: '', tekst: '', soort: 'c', interval: 'J', status: '', vereist: '', gemeten: '', opmerking: '' }] }); save(); drawCL(); };
   const cl = $('#cl');
   const loc = e => { const sec = e.target.closest('[data-s]'); const row = e.target.closest('[data-i]'); return { s: sec && r.checklist[+sec.dataset.s], si: sec && +sec.dataset.s, it: sec && row && r.checklist[+sec.dataset.s].items[+row.dataset.i], ii: row && +row.dataset.i }; };
   cl.addEventListener('input', e => { const { s, it } = loc(e); if (e.target.hasAttribute('data-st')) { s.titel = e.target.value; save(); } else if (it && e.target.dataset.k) { it[e.target.dataset.k] = e.target.value; save(); } });
@@ -452,89 +586,102 @@ function viewRapport(id) {
   cl.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
     const { s, si, it, ii } = loc(e);
-    if (b.dataset.sv !== undefined) { it.status = b.dataset.sv; }
+    if (b.dataset.sv !== undefined) it.status = b.dataset.sv;
     else if (b.hasAttribute('data-allok')) s.items.forEach(i => { if (!i.status) i.status = 'ok'; });
     else if (b.hasAttribute('data-allnvt')) s.items.forEach(i => i.status = 'nvt');
-    else if (b.hasAttribute('data-sdel')) { if (!confirmDel('Sectie "' + s.titel + '" verwijderen?')) return; r.checklist.splice(si, 1); }
+    else if (b.hasAttribute('data-dup')) { const n = clone(s); n.id = uid(); n.titel += ' (2)'; n.items.forEach(i => { i.id = uid(); i.status = ''; i.gemeten = ''; i.opmerking = ''; }); r.checklist.splice(si + 1, 0, n); }
+    else if (b.hasAttribute('data-sdel')) { if (!confirmDel('Registratieblad "' + s.titel + '" verwijderen?')) return; r.checklist.splice(si, 1); }
     else if (b.hasAttribute('data-sup')) { if (si > 0) [r.checklist[si - 1], r.checklist[si]] = [r.checklist[si], r.checklist[si - 1]]; }
     else if (b.hasAttribute('data-idel')) s.items.splice(ii, 1);
-    else if (b.hasAttribute('data-iadd')) { s.items.push({ id: uid(), tekst: '', interval: 'A', status: '', opmerking: '' }); }
-    else if (b.hasAttribute('data-tk')) { r.tekortkomingen.push({ id: uid(), omschrijving: it.tekst + (it.opmerking ? ' — ' + it.opmerking : ''), locatie: '', categorie: 'T', actie: '', termijn: catBy('T').termijn || '', hersteld: false }); tkEd.redraw(); toast('Tekortkoming toegevoegd'); save(); return; }
+    else if (b.hasAttribute('data-soort')) it.soort = it.soort === 'm' ? 'c' : 'm';
+    else if (b.hasAttribute('data-iadd')) s.items.push({ id: uid(), nr: '', sub: '', tekst: '', soort: 'c', interval: 'J', status: '', vereist: '', gemeten: '', opmerking: '' });
+    else if (b.hasAttribute('data-tk')) { r.gebreken.push({ id: uid(), categorie: 'W', omschrijving: `${s.titel} — ${it.tekst}${it.opmerking ? ': ' + it.opmerking : ''}`, locatie: '', actie: '', termijn: catBy('W').termijn || '', actieEigenaar: false, hersteld: false }); gbEd.redraw(); upd(); toast('Gebrek toegevoegd onder 7 (kan wachten) — pas zo nodig aan naar 8'); save(); return; }
     else return;
-    save(); drawCL(); vg();
-    if (b.hasAttribute('data-iadd')) { const ins = $$(`[data-s="${si}"] .cl-row .txt`, cl).slice(-1); ins[0] && ins[0].focus(); }
+    save(); drawCL(); upd();
   });
-
-  tableEditor($('#kp'), r.kleppen, [
-    { key: 'nr', label: 'Nr.', w: '60px' }, { key: 'type', label: 'Type' }, { key: 'locatie', label: 'Locatie' },
-    { key: 'drukBoven', label: 'Druk boven (bar)', w: '110px' }, { key: 'drukOnder', label: 'Druk onder (bar)', w: '110px' },
-    { key: 'alarm', label: 'Alarmtest', type: 'select', options: ['OK', 'Niet OK', 'Niet getest'], w: '110px' },
-    { key: 'doormelding', label: 'Doormelding', type: 'select', options: ['OK', 'Niet OK', 'Storing komt niet door', 'Niet getest', 'n.v.t.'], w: '120px' },
-    { key: 'opmerking', label: 'Opmerking' }], { addLabel: 'Kleppenstation', empty: 'Geen kleppenstations' });
-  tableEditor($('#mt'), r.metingen, [{ key: 'omschrijving', label: 'Meting' }, { key: 'waarde', label: 'Gemeten', w: '120px' }, { key: 'eenheid', label: 'Eenheid', w: '90px' }, { key: 'eis', label: 'Eis / referentie', w: '150px' }], { addLabel: 'Meting', move: true });
-  const tkEd = tableEditor($('#tk'), r.tekortkomingen, [
-    { key: 'categorie', label: 'Cat.', type: 'select', options: () => S().categorieen.map(c => ({ v: c.code, l: c.code + ' — ' + c.naam })), w: '150px' },
-    { key: 'omschrijving', label: 'Omschrijving', type: 'textarea' }, { key: 'locatie', label: 'Locatie', w: '140px' },
-    { key: 'actie', label: 'Actie / advies', type: 'textarea' }, { key: 'termijn', label: 'Termijn', w: '110px' }, { key: 'hersteld', label: 'Hersteld', type: 'checkbox', w: '60px' }],
-    { addLabel: 'Tekortkoming', empty: 'Geen tekortkomingen', newRow: () => ({ id: uid(), categorie: 'T', omschrijving: '', locatie: '', actie: '', termijn: catBy('T').termijn || '', hersteld: false }) });
-  tableEditor($('#mat'), r.materialen, [{ key: 'omschrijving', label: 'Omschrijving' }, { key: 'aantal', label: 'Aantal', w: '100px' }], { addLabel: 'Materiaal' });
 
   const pm = signaturePad($('#sigM'), r.handtekeningMonteur, v => { r.handtekeningMonteur = v; save(); });
   const pk = signaturePad($('#sigK'), r.handtekeningKlant, v => { r.handtekeningKlant = v; save(); });
   $('#clrM').onclick = () => pm.clear(); $('#clrK').onclick = () => pk.clear();
 }
-function instVelden(pre) {
-  return `${field('Systeemtype', pre + 'systeem', S().systeemTypes)}${field('Ontwerpnorm', pre + 'ontwerpnorm')}${field('Gevarenklasse', pre + 'gevarenklasse')}
-    ${field('Bouwjaar', pre + 'bouwjaar', 'number')}${field('Aantal sprinklers (ca.)', pre + 'aantalSprinklers', 'number')}${field('Watervoorziening', pre + 'watervoorziening')}
-    ${field('Pomp(en)', pre + 'pompen')}${field('Doormelding naar', pre + 'doormelding')}${field('Installatiecertificaat nr.', pre + 'certificaat')}
-    ${field('Inspectie-instelling', pre + 'inspectie')}${field('Laatste inspectie', pre + 'laatsteInspectie', 'date')}${field('Beheerder ter plaatse', pre + 'beheerder')}`;
+function verklaring(r) {
+  const rs = S().rapport, t = r.productcertificatie === 'niet' ? rs.verklaringNiet : rs.verklaringGecertificeerd;
+  return (t || '').replace(/\{bedrijf\}/g, S().bedrijf.naam);
 }
 
 /* ================= PDF / AFDRUK ================= */
 function viewPrint(id) {
   const r = db.rapporten.find(x => x.id === id);
   if (!r) { location.hash = '#/rapporten'; return; }
-  const k = klantById(r.klantId) || {}, o = objById(k, r.objectId) || {}, b = S().bedrijf, rs = S().rapport, inst = r.installatie || {};
+  const k = klantById(r.klantId) || {}, o = objById(k, r.objectId) || {}, b = S().bedrijf, rs = S().rapport, inst = r.installatie || {}, bh = r.beheerder || {};
   const v = voortgang(r);
-  let hn = 0; const H = t => `<h2>${++hn}. ${t}</h2>`;
-  const kv = rows => `<div class="kv">${rows.filter(x => x).map(([a, c]) => `<div><b>${esc(a)}</b><span>${esc(c ?? '—') || '—'}</span></div>`).join('')}</div>`;
+  const kv = rows => `<div class="kv">${rows.filter(x => x).map(([a, c]) => `<div><b>${esc(a)}</b><span>${esc(c ?? '') || '—'}</span></div>`).join('')}</div>`;
   const stTxt = { ok: '<span class="s-ok">✓ Goed</span>', afw: '<span class="s-afw">✗ Afwijking</span>', nvt: '<span class="s-nvt">n.v.t.</span>', '': '<span class="s-nvt">—</span>' };
+  const lijst = t => (t || '').trim() ? `<p style="white-space:pre-wrap;margin:4px 0">${esc(t)}</p>` : '<p style="margin:4px 0">Geen.</p>';
   const comps = S().componenten.filter(c => inst.comp && inst.comp[c.code]).map(c => c.naam).join(', ');
-  const ivNaam = c => (S().intervallen.find(i => i.code === c) || {}).naam || c;
+  const dl = { day: 'numeric', month: 'long', year: 'numeric' };
+  const gebrekTabel = gs => gs.length ? `<table><thead><tr><th style="width:4%">#</th><th>Omschrijving</th><th style="width:15%">Locatie</th><th style="width:25%">Actie / advies</th><th style="width:11%">Termijn</th><th style="width:9%">Status</th></tr></thead><tbody>${gs.map((g, i) => `<tr><td>${i + 1}</td><td>${esc(g.omschrijving)}</td><td>${esc(g.locatie)}</td><td>${esc(g.actie)}</td><td>${esc(g.termijn)}</td><td>${g.hersteld ? '<span class="s-ok">Hersteld</span>' : '<span class="s-afw">Open</span>'}</td></tr>`).join('')}</tbody></table>` : '<p style="margin:4px 0">Geen.</p>';
+  const jnn = (rows) => `<table><thead><tr><th>Onderwerp</th><th style="width:6%">Ja</th><th style="width:6%">Nee</th><th style="width:6%">nvt</th><th style="width:38%">Opmerkingen</th></tr></thead><tbody>${rows.map(x => `<tr><td>${esc(x.tekst)}</td><td class="c">${x.waarde === 'Ja' ? '■' : ''}</td><td class="c">${x.waarde === 'Nee' ? '<b style="color:var(--bad)">■</b>' : ''}</td><td class="c">${x.waarde === 'n.v.t.' ? '■' : ''}</td><td>${esc(x.opmerking)}</td></tr>`).join('')}</tbody></table>`;
+  const ae = r.gebreken.filter(g => g.actieEigenaar && !g.hersteld);
+  let lastGroep = '';
+  const deelC = r.checklist.map(s => {
+    const items = s.items.filter(i => rs.toonLegeItems || i.status || i.gemeten || i.opmerking);
+    if (!items.length) return '';
+    let lastSub = null;
+    const gh = s.groep && s.groep !== lastGroep ? `<h3 class="rgroep">REGISTRATIEBLADEN — ${esc(s.groep.toUpperCase())}</h3>` : ''; lastGroep = s.groep || lastGroep;
+    return gh + `<table class="rblad"><thead><tr><th colspan="6" class="rtitel">${s.nr ? esc(s.nr) + '&nbsp; ' : ''}${esc(s.titel)}</th></tr><tr><th style="width:4%"></th><th>Omschrijving</th><th style="width:13%">Vereist</th><th style="width:13%">Gemeten</th><th style="width:11%">Resultaat</th><th style="width:22%">Opmerking</th></tr></thead><tbody>
+      ${items.map(i => { const sh = i.sub && i.sub !== lastSub ? `<tr class="sectiontitle"><td colspan="6">${esc(i.sub)}</td></tr>` : ''; lastSub = i.sub; return sh + `<tr><td>${esc(i.nr)}</td><td>${esc(i.tekst)}</td><td>${esc(i.vereist)}</td><td>${esc(i.gemeten)}</td><td>${stTxt[i.status || '']}</td><td>${esc(i.opmerking)}</td></tr>`; }).join('')}</tbody></table>`;
+  }).join('');
   const doc = `
   <div class="dhead">
     <div>${b.logo ? `<img src="${b.logo}">` : `<div style="display:flex;align-items:center;gap:8px;color:var(--primary)">${logoSVG(S().kleur, 40)}<span style="font-size:20pt;font-weight:800">${esc(b.naam)}</span></div>`}
       <div style="margin-top:8px"><h1>${esc(rs.titel)}</h1><div style="color:#555">conform ${esc(rs.norm)}</div></div></div>
     <div class="comp"><b style="color:var(--primary-d);font-size:10pt">${esc(b.naam)}</b><br>${esc(b.adres)}<br>${esc(b.postcode)} ${esc(b.plaats)}<br>T ${esc(b.telefoon)}<br>${esc(b.email)}<br>${esc(b.website)}<br>KvK ${esc(b.kvk)}</div>
   </div>
-  ${kv([['Rapportnummer', r.nummer], ['Datum onderhoud', fmtD(r.datum, { day: 'numeric', month: 'long', year: 'numeric' })], ['Onderhoudstype', r.onderhoudsType], ['Status', r.status], ['Monteur', r.monteur], ['Bestede uren', r.uren], ['Referentie klant', r.referentie], ['Volgend onderhoud', r.volgendOnderhoud ? fmtD(r.volgendOnderhoud, { day: 'numeric', month: 'long', year: 'numeric' }) : '']])}
-  ${r.conclusie ? `<div class="concl" style="border-color:${conclKleur(r.conclusie)};color:${conclKleur(r.conclusie)}">Conclusie: ${esc(r.conclusie)}</div>` : ''}
-  ${H('Opdrachtgever en object')}
-  ${kv([['Opdrachtgever', k.naam], ['Klantnummer', k.klantnummer], ['Contactpersoon', k.contact], ['Telefoon', k.telefoon], ['Adres', `${k.adres || ''}, ${k.postcode || ''} ${k.plaats || ''}`], ['E-mail', k.email], ['Object', o.naam], ['Adres object', `${o.adres || ''}, ${o.plaats || ''}`], ['Aanwezig namens klant', r.aanwezig], ['Beheerder ter plaatse', inst.beheerder]])}
-  ${H('Installatiegegevens')}
-  ${kv([['Systeemtype', inst.systeem], ['Ontwerpnorm', inst.ontwerpnorm], ['Gevarenklasse', inst.gevarenklasse], ['Bouwjaar', inst.bouwjaar], ['Aantal sprinklers', inst.aantalSprinklers], ['Watervoorziening', inst.watervoorziening], ['Pomp(en)', inst.pompen], ['Doormelding', inst.doormelding], ['Installatiecertificaat', inst.certificaat], ['Inspectie-instelling', inst.inspectie], ['Laatste inspectie', inst.laatsteInspectie ? fmtD(inst.laatsteInspectie) : ''], ['Componenten', comps]])}
-  <p style="margin:8px 0 0;font-size:9pt;color:#444">${esc(rs.inleiding)}</p>
-  ${H('Uitgevoerde controles en werkzaamheden')}
-  <p style="margin:0 0 6px;font-size:9pt">Gecontroleerd: ${v.ing} van ${v.tot} punten · Afwijkingen: ${v.afw}</p>
-  <table><thead><tr><th style="width:5%">#</th><th>Controlepunt</th><th style="width:7%">Interval</th><th style="width:12%">Resultaat</th><th style="width:28%">Opmerking</th></tr></thead><tbody>
-  ${r.checklist.map((s, si) => { const items = s.items.filter(i => rs.toonLegeItems || i.status); return items.length ? `<tr class="sectiontitle"><td colspan="5">${si + 1}. ${esc(s.titel)}</td></tr>` + items.map((i, ii) => `<tr><td>${si + 1}.${ii + 1}</td><td>${esc(i.tekst)}</td><td title="${esc(ivNaam(i.interval))}">${esc(i.interval)}</td><td>${stTxt[i.status || '']}</td><td>${esc(i.opmerking)}</td></tr>`).join('') : ''; }).join('')}
-  </tbody></table>
-  <p style="font-size:8pt;color:#666;margin:4px 0 0">Intervallen: ${S().intervallen.map(i => `${esc(i.code)} = ${esc(i.naam)}`).join(' · ')}</p>
-  ${r.kleppen.length ? `${H('Kleppenstations')}<table><thead><tr><th>Nr.</th><th>Type</th><th>Locatie</th><th>Druk boven</th><th>Druk onder</th><th>Alarm</th><th>Doormelding</th><th>Opmerking</th></tr></thead><tbody>${r.kleppen.map(x => `<tr><td>${esc(x.nr)}</td><td>${esc(x.type)}</td><td>${esc(x.locatie)}</td><td>${esc(x.drukBoven)}</td><td>${esc(x.drukOnder)}</td><td>${esc(x.alarm)}</td><td>${esc(x.doormelding)}</td><td>${esc(x.opmerking)}</td></tr>`).join('')}</tbody></table>` : ''}
-  ${r.metingen.some(m => m.waarde) ? `${H('Metingen')}<table><thead><tr><th>Meting</th><th>Gemeten</th><th>Eenheid</th><th>Eis / referentie</th></tr></thead><tbody>${r.metingen.filter(m => m.waarde).map(m => `<tr><td>${esc(m.omschrijving)}</td><td><b>${esc(m.waarde)}</b></td><td>${esc(m.eenheid)}</td><td>${esc(m.eis)}</td></tr>`).join('')}</tbody></table>` : ''}
-  ${H('Tekortkomingen en aanbevelingen')}
-  ${r.tekortkomingen.length ? `<table><thead><tr><th style="width:12%">Categorie</th><th>Omschrijving</th><th>Locatie</th><th>Actie / advies</th><th>Termijn</th><th>Status</th></tr></thead><tbody>${r.tekortkomingen.map(t => `<tr><td><b style="color:${catBy(t.categorie).kleur}">${esc(catBy(t.categorie).naam)}</b></td><td>${esc(t.omschrijving)}</td><td>${esc(t.locatie)}</td><td>${esc(t.actie)}</td><td>${esc(t.termijn)}</td><td>${t.hersteld ? '<span class="s-ok">Hersteld</span>' : '<span class="s-afw">Open</span>'}</td></tr>`).join('')}</tbody></table>
-    <p style="font-size:8pt;color:#666;margin:4px 0 0">${S().categorieen.map(c => `<b>${esc(c.naam)}</b>: ${esc(c.omschrijving)}`).join(' · ')}</p>` : '<p>Er zijn geen tekortkomingen geconstateerd.</p>'}
-  ${r.materialen.length ? `${H('Gebruikte materialen / vervangen onderdelen')}<table><thead><tr><th>Omschrijving</th><th style="width:15%">Aantal</th></tr></thead><tbody>${r.materialen.map(m => `<tr><td>${esc(m.omschrijving)}</td><td>${esc(m.aantal)}</td></tr>`).join('')}</tbody></table>` : ''}
-  ${H('Conclusie en samenvatting')}
-  ${r.conclusie ? `<p><b style="color:${conclKleur(r.conclusie)}">${esc(r.conclusie)}</b></p>` : ''}
-  <p style="white-space:pre-wrap">${esc(r.samenvatting) || '—'}</p>
-  ${r.opmerkingen ? `<p style="white-space:pre-wrap"><b>Opmerkingen / advies:</b><br>${esc(r.opmerkingen)}</p>` : ''}
-  ${H('Ondertekening')}
-  <div class="sigs"><div class="box"><b>Namens ${esc(b.naam)}</b><br>${esc(r.monteur)}<br>${r.handtekeningMonteur ? `<img src="${r.handtekeningMonteur}">` : ''}<div style="font-size:8pt;color:#666">Datum: ${fmtD(r.datum)}</div></div>
-    <div class="box"><b>Namens opdrachtgever</b><br>${esc(r.naamKlant)}<br>${r.handtekeningKlant ? `<img src="${r.handtekeningKlant}">` : ''}<div style="font-size:8pt;color:#666">Datum: ${fmtD(r.datum)}</div></div></div>
+  ${kv([['Referentie', r.nummer], ['Onderhoud afgerond op', fmtD(r.datum, dl)], ['Soort onderhoud', r.onderhoudsType], ['Status', r.status], ['Vervaldatum', r.vervaldatum ? fmtD(r.vervaldatum, dl) : ''], ['Referentie opdrachtgever', r.referentie]])}
+  ${r.conclusie ? `<div class="concl" style="border-color:${conclKleur(r.conclusie)};color:${conclKleur(r.conclusie)}">${esc(r.conclusie)}</div>` : ''}
+  <h2 class="deelh">DEEL A: ALGEMEEN</h2>
+  <h2>1 Locatie van het onderhoudsobject</h2>
+  ${kv([['Object', o.naam], ['Adres object', `${o.adres || ''} ${o.plaats || ''}`], ['Opdrachtgever', k.naam], ['Adres opdrachtgever', `${k.adres || ''}, ${k.postcode || ''} ${k.plaats || ''}`], ['Contactpersoon', `${k.contact || ''} · ${k.telefoon || ''}`], ['Klantnummer', k.klantnummer], ['Beheerder', bh.naam], ['Telefoon / e-mail beheerder', [bh.telefoon, bh.email].filter(Boolean).join(' · ')]])}
+  <h3 class="sub3">Gegevens VBB-installatie</h3>
+  ${kv([['Systeemtype', inst.systeem], ['Aangelegd volgens', inst.ontwerpnorm], ['Gevarenklasse', inst.gevarenklasse], ['Bouwjaar', inst.bouwjaar], ['Aantal sprinklers', inst.aantalSprinklers], ['Watervoorziening', inst.watervoorziening], ['Pomp(en)', inst.pompen], ['Doormelding', inst.doormelding], ['Installatiecertificaat', inst.certificaat], ['Inspectie-instelling', inst.inspectie], ['Kleppenstations', (o.kleppen || []).map(x => x.nr + ' ' + (S().kleptypen.find(t => t.code === x.soort) || {}).naam).join(', ')], ['Componenten', comps]])}
+  <h2>2 Algemeen</h2>
+  <p>2.1 Het onderhoud is uitgevoerd conform: Technisch Bulletin 80: Beheer en Onderhoud van VBB-installaties.<br>${r.productcertificatie === 'niet' ? 'Het onderhoud is niet uitgevoerd onder productcertificatie conform het certificatieschema: Onderhoud VBB installaties.' : 'Het onderhoud is uitgevoerd onder productcertificatie conform Onderhoud VBB-installaties.'}</p>
+  <p style="margin-bottom:2px">2.2 Het volgende onderhoud is uitgevoerd:</p>${lijst(r.uitgevoerd)}
+  <p>2.3 Het onderhoud is afgerond op: <b>${fmtD(r.datum, dl)}</b> door: <b>${esc(r.deskundige || r.monteur)}</b>${r.functie && !r.deskundige ? ' (' + esc(r.functie) + ')' : ''}.</p>
+  <p style="margin-bottom:2px">2.4 De volgende onderaannemers hebben werkzaamheden uitgevoerd:</p>
+  ${r.onderaannemers.length ? '<ul>' + r.onderaannemers.map(x => `<li>${esc(x.bedrijf)} voor ${esc(x.werkzaamheden)}${x.datum ? ' (' + fmtD(x.datum) + ')' : ''}${x.rapportnummer ? ', rapportnr. ' + esc(x.rapportnummer) : ''}</li>`).join('') + '</ul>' : '<p style="margin:4px 0">Geen.</p>'}
+  <h2>3 Uitgangspunten en basisinformatie</h2>
+  <p style="margin-bottom:2px">De VBB-installatie is aangelegd en geleverd volgens de volgende documenten:</p>${lijst(r.documenten)}
+  <p style="margin-bottom:4px">Het onderhoud is gebaseerd op de volgende basisinformatie:</p>
+  <table><thead><tr><th style="width:12%">ja/nee</th><th>Basisinformatie</th><th style="width:35%">Opmerking</th></tr></thead><tbody>${r.basisinfo.map(x => `<tr><td><b>${esc(x.waarde || '—')}</b></td><td>${esc(x.tekst)}</td><td>${esc(x.opmerking)}</td></tr>`).join('')}</tbody></table>
+  <h2>4 Uitsluitingen</h2><p style="margin-bottom:2px">De volgende onderdelen van de VBB-installatie zijn niet in het onderhoudscontract opgenomen:</p>${lijst(r.uitsluitingen)}
+  <h2>5 Specifieke onderhoudsaandachtspunten voor deze VBB-installatie</h2>
+  <p style="margin:4px 0">• Is er sinds het vorige onderhoud brand geweest? <b>${esc(r.brandSindsVorige || '—')}</b></p>${(r.aandachtspunten || '').trim() ? lijst(r.aandachtspunten) : ''}
+  <h2>6 Samenvatting onderhoudsbevindingen</h2>
+  ${jnn(r.samenvatting)}
+  <p>De installatie is <b>${r.werkendeStaat === 'Nee' ? 'NIET' : r.werkendeStaat === 'Ja' ? '' : '…'}</b> in werkende staat achtergelaten, met afsluiters in de juiste stand.</p>
+  ${r.samenvattingTekst ? `<p style="white-space:pre-wrap">${esc(r.samenvattingTekst)}</p>` : ''}
+  <p style="font-size:8.5pt;color:#555">Gecontroleerd: ${v.ing} van ${v.tot} punten · afwijkingen: ${v.afw} (zie Deel C)</p>
+  <h2>7 Geconstateerde gebreken die kunnen wachten tot het volgende onderhoud</h2>${gebrekTabel(r.gebreken.filter(g => g.categorie !== 'N'))}
+  <h2>8 Geconstateerde gebreken die niet kunnen wachten tot het volgende onderhoud</h2>${gebrekTabel(r.gebreken.filter(g => g.categorie === 'N'))}
+  <h2>9 Noodzakelijke acties eigenaar (of de gedelegeerd beheerder) VBB-installatie</h2>
+  ${ae.length ? '<ul>' + ae.map(g => `<li>${esc(g.omschrijving)}${g.actie ? ' — ' + esc(g.actie) : ''}${g.termijn ? ' (' + esc(g.termijn) + ')' : ''}</li>`).join('') + '</ul>' : ''}${(r.actiesEigenaar || '').trim() || !ae.length ? lijst(r.actiesEigenaar) : ''}
+  <h2>10 Opmerkingen naar aanleiding van het uitgevoerde onderhoud</h2>${lijst(r.opmerkingen)}
+  <h2>11 Verklaring</h2><p>${esc(verklaring(r))}</p>
+  <div class="sigs"><div class="box"><b>Namens ${esc(b.naam)}</b><br>Naam: ${esc(r.deskundige || r.monteur)}<br>Functie: ${esc(r.deskundige ? (S().monteurs.find(m => m.naam === r.deskundige) || {}).functie || '' : r.functie)}<br>Datum: ${fmtD(r.datum)}<br>${r.handtekeningMonteur ? `<img src="${r.handtekeningMonteur}">` : ''}</div>
+    <div class="box"><b>Voor ontvangst namens opdrachtgever / beheerder</b><br>Naam: ${esc(r.naamKlant)}<br>Datum: ${r.naamKlant ? fmtD(r.datum) : ''}<br>${r.handtekeningKlant ? `<img src="${r.handtekeningKlant}">` : ''}</div></div>
+  <div class="pb"></div>
+  <h2 class="deelh">DEEL B: ONDERHOUDSPROGRAMMA / MATRIX</h2>
+  <h2>12 Inventarisatie componenten en onderhoudsmatrix</h2>
+  <table><thead><tr><th>Component</th><th>Taak</th><th style="width:7%">Freq. (jaar)</th><th style="width:8%">Verw.</th><th style="width:13%">Laatst onderhouden</th><th style="width:13%">Uiterlijk volgende</th></tr></thead><tbody>
+  ${r.matrix.map(x => `<tr><td>${esc(x.component)}</td><td>${esc(x.taak)}${x.uitgevoerd ? ' <b class="s-ok">(dit onderhoud)</b>' : ''}</td><td>${esc(String(x.jaren).replace('.', ','))}</td><td>${esc(x.verwijzing)}</td><td>${x.laatst ? fmtD(x.laatst) : '—'}</td><td${x.volgende && x.volgende < r.datum ? ' class="s-afw"' : ''}>${x.volgende ? fmtD(x.volgende) : '—'}</td></tr>`).join('') || '<tr><td colspan="6">Geen meerjaarlijkse componenten</td></tr>'}</tbody></table>
+  <div class="pb"></div>
+  <h2 class="deelh">DEEL C: REGISTRATIEBLADEN</h2>
+  ${deelC || '<p>Geen registraties.</p>'}
+  ${r.materialen.length ? `<h2>Gebruikte materialen / vervangen onderdelen</h2><table><thead><tr><th>Omschrijving</th><th style="width:15%">Aantal</th></tr></thead><tbody>${r.materialen.map(m => `<tr><td>${esc(m.omschrijving)}</td><td>${esc(m.aantal)}</td></tr>`).join('')}</tbody></table>` : ''}
   <div class="foot">${esc(rs.voettekst)}<br>${esc(b.naam)} · ${esc(b.certificering)} · KvK ${esc(b.kvk)} · BTW ${esc(b.btw)} · ${esc(b.iban)}</div>`;
-  const naam = `Onderhoudsrapport ${r.nummer} - ${k.naam || ''}`.replace(/[\\/:*?"<>|]/g, '');
+  const naam = `${rs.titel} ${r.nummer} - ${k.naam || ''}`.replace(/[\\/:*?"<>|]/g, '');
   app.innerHTML = `<div class="print-bar"><a class="btn ghost sm" href="#/rapport/${r.id}">← Terug naar rapport</a><span>${esc(naam)}.pdf</span><span class="sp"></span>
     <span style="font-size:12px;opacity:.8">Kies bij "Bestemming" voor <b>Opslaan als PDF</b></span><button class="btn" id="pr">⤓ Opslaan als PDF</button></div><div class="doc">${doc}</div>`;
   $('#pr').onclick = () => { const t = document.title; document.title = naam; window.print(); setTimeout(() => document.title = t, 1000); };
@@ -548,15 +695,15 @@ function viewKlanten() {
   const draw = () => {
     const z = ui.klantZoek.toLowerCase();
     const rows = db.klanten.filter(k => !z || [k.naam, k.plaats, k.contact, k.klantnummer].join(' ').toLowerCase().includes(z)).sort((a, b) => a.naam.localeCompare(b.naam));
-    $('#lst').innerHTML = `<table class="tbl click"><thead><tr><th>Klant</th><th>Plaats</th><th>Contactpersoon</th><th>Objecten</th><th>Laatste onderhoud</th><th>Volgende afspraak</th><th>Open tekortk.</th></tr></thead><tbody>
-      ${rows.map(k => { const rap = db.rapporten.filter(r => r.klantId === k.id).sort((a, b) => b.datum.localeCompare(a.datum)); const vol = db.afspraken.filter(a => a.klantId === k.id && a.datum >= todayIso() && a.status !== 'Geannuleerd').sort((a, b) => a.datum.localeCompare(b.datum))[0]; const open = rap.reduce((n, r) => n + r.tekortkomingen.filter(t => !t.hersteld).length, 0);
-        return `<tr data-k="${k.id}"><td><b>${esc(k.naam)}</b><div class="hint">${esc(k.klantnummer)}</div></td><td>${esc(k.plaats)}</td><td>${esc(k.contact)}<div class="hint">${esc(k.telefoon)}</div></td><td>${k.objecten.length}</td><td>${rap[0] ? fmtD(rap[0].datum) : '—'}</td><td>${vol ? fmtD(vol.datum) + ' · ' + esc(vol.type) : '—'}</td><td>${open ? `<span class="badge bad">${open}</span>` : '—'}</td></tr>`; }).join('') || '<tr><td colspan="7" class="empty">Geen klanten</td></tr>'}</tbody></table>`;
+    $('#lst').innerHTML = `<table class="tbl click"><thead><tr><th>Klant</th><th>Plaats</th><th>Contactpersoon</th><th>Objecten</th><th>Vervaldatum</th><th>Laatste rapport</th><th>Volgende afspraak</th><th>Open gebreken</th></tr></thead><tbody>
+      ${rows.map(k => { const rap = db.rapporten.filter(r => r.klantId === k.id).sort((a, b) => b.datum.localeCompare(a.datum)); const vol = db.afspraken.filter(a => a.klantId === k.id && a.datum >= todayIso() && a.status !== 'Geannuleerd').sort((a, b) => a.datum.localeCompare(b.datum))[0]; const open = rap.reduce((n, r) => n + r.gebreken.filter(t => !t.hersteld).length, 0); const vd = k.objecten.map(o => o.vervaldatum).filter(Boolean).sort()[0]; const vs = vd ? vervalStatus(todayIso(), vd) : null;
+        return `<tr data-k="${k.id}"><td><b>${esc(k.naam)}</b><div class="hint">${esc(k.klantnummer)}</div></td><td>${esc(k.plaats)}</td><td>${esc(k.contact)}<div class="hint">${esc(k.telefoon)}</div></td><td>${k.objecten.length}</td><td>${vd ? `${fmtD(vd)}${vs.cls === 'warn' || vs.cls === 'bad' ? ` <span class="badge ${vs.cls}">vervallen</span>` : ''}` : '—'}</td><td>${rap[0] ? fmtD(rap[0].datum) : '—'}</td><td>${vol ? fmtD(vol.datum) + ' · ' + esc(vol.type) : '—'}</td><td>${open ? `<span class="badge bad">${open}</span>` : '—'}</td></tr>`; }).join('') || '<tr><td colspan="8" class="empty">Geen klanten</td></tr>'}</tbody></table>`;
     $$('[data-k]', app).forEach(el => el.onclick = () => location.hash = '#/klant/' + el.dataset.k);
   };
   $('#z').oninput = e => { ui.klantZoek = e.target.value; draw(); };
   draw();
 }
-function nieuwObject() { return { id: uid(), naam: 'Nieuw object', adres: '', plaats: '', installatie: { systeem: S().systeemTypes[0], comp: {} }, kleppen: [] }; }
+function nieuwObject() { return { id: uid(), naam: 'Nieuw object', adres: '', plaats: '', vervaldatum: '', beheerder: {}, documenten: '', uitsluitingen: '', aandachtspunten: '', installatie: { systeem: S().systeemTypes[0], comp: { meld: true } }, kleppen: [], matrix: [], beschikbaarheid: [] }; }
 function viewKlant(id) {
   const k = klantById(id);
   if (!k) { location.hash = '#/klanten'; return; }
@@ -564,29 +711,45 @@ function viewKlant(id) {
   const afs = db.afspraken.filter(a => a.klantId === k.id).sort((a, b) => b.datum.localeCompare(a.datum));
   app.innerHTML = `<div class="head"><a href="#/klanten" class="btn ghost sm">← Klanten</a><h1>${esc(k.naam)}</h1><div class="sp"></div>
     <button class="btn ghost" id="na">+ Afspraak</button><button class="btn ghost" id="nr">+ Rapport</button><button class="btn danger sm" id="del">Klant verwijderen</button></div>
-  <div class="card"><h2>Klantgegevens</h2><div class="grid">
+  <div class="card"><h2>Klantgegevens (opdrachtgever)</h2><div class="grid">
     ${field('Bedrijfsnaam', 'naam')}${field('Klantnummer', 'klantnummer')}${field('Contactpersoon', 'contact')}${field('Telefoon', 'telefoon')}${field('E-mail', 'email', 'email')}
     ${field('Adres', 'adres')}${field('Postcode', 'postcode')}${field('Plaats', 'plaats')}${field('Contract / afspraken', 'contract')}
     ${field('Notities (toegang, veiligheid, bijzonderheden)', 'notities', 'textarea', 'wide')}</div></div>
   <div id="objs"></div>
-  <button class="btn ghost" id="addobj" style="margin-bottom:18px">+ Object / installatie toevoegen</button>
+  <button class="btn ghost" id="addobj" style="margin-bottom:18px">+ Object / VBB-installatie toevoegen</button>
   <div class="cols"><div class="card"><h2>Afspraken</h2>${afs.map(afspraakRegel).join('') || '<div class="empty">Geen afspraken</div>'}</div>
-  <div class="card"><h2>Onderhoudsrapporten</h2>${raps.map(r => `<div class="list-item" style="cursor:pointer" data-r="${r.id}"><div class="grow"><b>${esc(r.nummer)}</b> — ${esc(r.onderhoudsType)}<div class="hint">${fmtD(r.datum)} · ${esc(r.monteur)} · ${esc(objById(k, r.objectId)?.naam || '')}</div></div>${statusBadge(r.status)}</div>`).join('') || '<div class="empty">Geen rapporten</div>'}</div></div>`;
-  bind(app, k, p => { if (p === 'naam') $('h1', app).textContent = k.naam; });
+  <div class="card"><h2>Rapporten van onderhoud</h2>${raps.map(r => `<div class="list-item" style="cursor:pointer" data-r="${r.id}"><div class="grow"><b>${esc(r.nummer)}</b> — ${esc(r.onderhoudsType)}<div class="hint">${fmtD(r.datum)} · ${esc(r.monteur)} · ${esc(objById(k, r.objectId)?.naam || '')}</div></div>${statusBadge(r.status)}</div>`).join('') || '<div class="empty">Geen rapporten</div>'}</div></div>`;
+  bind(app.querySelector('.card'), k, p => { if (p === 'naam') $('h1', app).textContent = k.naam; });
+  const jaar = new Date().getFullYear();
   const drawObjs = () => {
-    $('#objs').innerHTML = k.objecten.map((o, i) => `<div class="card" data-o="${i}"><h2>Object ${i + 1}: ${esc(o.naam)}<span class="sp"></span><button class="btn danger sm" data-odel>Object verwijderen</button></h2>
-      <div class="grid">${field('Objectnaam', 'naam')}${field('Adres', 'adres')}${field('Plaats', 'plaats')}${instVelden('installatie.')}</div>
-      <div style="margin:12px 0"><b class="hint">Aanwezige componenten (bepalen welke checklistpunten in een nieuw rapport komen)</b><div class="btn-row" style="margin-top:6px">${S().componenten.map(c => `<label class="chk"><input type="checkbox" data-f="installatie.comp.${c.code}">${esc(c.naam)}</label>`).join('')}</div></div>
-      <h3>Kleppenstations</h3><div class="kl"></div></div>`).join('');
+    $('#objs').innerHTML = k.objecten.map((o, i) => { const vs = vervalStatus(todayIso(), o.vervaldatum); if (vs.cls === 'info') { vs.cls = 'ok'; vs.txt = 'Op schema'; } return `<div class="card" data-o="${i}"><h2>Object ${i + 1}: <span class="on">${esc(o.naam)}</span><span class="sp"></span><button class="btn danger sm" data-odel>Object verwijderen</button></h2>
+      <div class="grid">${field('Objectnaam', 'naam')}${field('Adres', 'adres')}${field('Plaats', 'plaats')}
+        ${field('Vervaldatum jaarlijks onderhoud (TB 80 §7.2)', 'vervaldatum', 'date')}<label class="f">Status vervaldatum<div style="padding-top:7px"><span class="badge ${vs.cls}">${esc(vs.txt)}</span></div></label></div>
+      <h3 style="margin-top:14px">Beheerder</h3><div class="grid">${field('Naam', 'beheerder.naam')}${field('Telefoon', 'beheerder.telefoon')}${field('E-mail', 'beheerder.email')}</div>
+      <h3 style="margin-top:14px">VBB-installatie</h3><div class="grid">${instVelden('installatie.')}</div>
+      <h3 style="margin-top:14px">Componenten <span class="hint">(bepalen welke registratiebladen en matrixtaken in een nieuw rapport komen)</span></h3>${compCheckboxes('installatie.')}
+      <h3 style="margin-top:14px">Kleppenstations <span class="hint">(per klep een eigen registratieblad 39–42)</span></h3><div class="kl"></div>
+      <details style="margin-top:14px"><summary><b>Standaardteksten rapport</b> <span class="hint">(punt 3, 4 en 5 — worden in elk nieuw rapport overgenomen)</span></summary><div class="grid g2" style="margin-top:10px">
+        ${field('3 Documenten waarvolgens aangelegd (PvE, UPD, inspectieplan…)', 'documenten', 'textarea', 'wide')}${field('4 Uitsluitingen', 'uitsluitingen', 'textarea', 'wide')}${field('5 Specifieke onderhoudsaandachtspunten', 'aandachtspunten', 'textarea', 'wide')}</div></details>
+      <details style="margin-top:14px"><summary><b>Onderhoudsmatrix (Deel B)</b> <span class="hint">— ${(o.matrix || []).filter(x => x.volgende && x.volgende < todayIso()).length} taak/taken vervallen</span></summary><div class="mx" style="margin-top:10px"></div></details>
+      <details style="margin-top:14px"><summary><b>Installatiebeschikbaarheid (TB 80 §4.2)</b> <span class="hint bs"></span></summary><div style="margin-top:10px"><p class="hint">Registreer per gebeurtenis de tijd (Tnb, uren) en het aantal uitgevallen sprinklers. Rnb = uitgevallen / totaal aantal sprinklers; beschikbaarheid = (8760 − Σ Rnb×Tnb) / 8760 × 100%.</p><div class="bt"></div></div></details>
+      </div>`; }).join('');
     $$('[data-o]', app).forEach(el => {
       const o = k.objecten[+el.dataset.o];
-      bind(el, o, p => { if (p === 'naam') $('h2', el).firstChild.textContent = `Object ${+el.dataset.o + 1}: ${o.naam}`; });
-      tableEditor($('.kl', el), o.kleppen, [{ key: 'nr', label: 'Nr.', w: '70px' }, { key: 'type', label: 'Type klep' }, { key: 'locatie', label: 'Locatie' }, { key: 'sprinklers', label: 'Aantal sprinklers', type: 'number', w: '130px' }], { addLabel: 'Kleppenstation', newRow: () => ({ id: uid(), nr: 'K' + (o.kleppen.length + 1) }) });
+      o.beschikbaarheid = o.beschikbaarheid || []; o.matrix = o.matrix || []; o.beheerder = o.beheerder || {};
+      const bsTxt = () => { const b = beschikbaarheid(o, jaar); const eis = parseFloat(String(o.installatie.beschikbaarheidEis || '').replace(',', '.')); $('.bs', el).innerHTML = `${jaar}: <b style="color:${!isNaN(eis) && b.pct < eis ? 'var(--bad)' : 'var(--ok)'}">${b.pct.toFixed(3).replace('.', ',')}%</b> (Σ RTnb ${b.som.toFixed(1).replace('.', ',')} h${!isNaN(eis) ? ', eis ' + eis + '%' : ''})`; };
+      bind(el, o, p => { if (p === 'naam') $('.on', el).textContent = o.naam; if (p === 'vervaldatum') drawObjs(); bsTxt(); });
+      tableEditor($('.kl', el), o.kleppen, [{ key: 'nr', label: 'Nr.', w: '70px' }, { key: 'soort', label: 'Soort', type: 'select', options: () => S().kleptypen.map(t => ({ v: t.code, l: t.naam })), w: '190px' }, { key: 'type', label: 'Omschrijving / type' }, { key: 'locatie', label: 'Locatie' }, { key: 'sprinklers', label: 'Aantal sprinklers', type: 'number', w: '130px' }], { addLabel: 'Kleppenstation', newRow: () => ({ id: uid(), nr: 'K' + (o.kleppen.length + 1), soort: 'nat' }) });
+      tableEditor($('.mx', el), o.matrix, [{ key: 'component', label: 'Component', w: '200px' }, { key: 'taak', label: 'Taak', type: 'textarea' }, { key: 'jaren', label: 'Freq. (jaar)', type: 'number', w: '80px' }, { key: 'laatst', label: 'Laatst', type: 'date', w: '150px' }, { key: 'volgende', label: 'Uiterlijk volgende', type: 'date', w: '150px' }],
+        { addLabel: 'Taak', extraButtons: '<button class="btn sm ghost" data-mxs>↻ Opbouwen uit sjabloon</button>', rowClass: x => x.volgende && x.volgende < todayIso() ? 'rowbad' : '', onChange: (x, key) => { if (!x) return; if (key === 'laatst' || key === 'jaren') { x.volgende = addYears(x.laatst, Number(x.jaren)); save(); return true; } } });
+      $('[data-mxs]', el).onclick = () => { if (confirm('Matrix opnieuw opbouwen uit het sjabloon op basis van de componenten? Data van gelijke taken blijven behouden.')) { const oud = {}; o.matrix.forEach(x => oud[x.component + x.taak] = x); o.matrix = bouwMatrix(db, o).map(x => oud[x.component + x.taak] ? { ...x, laatst: oud[x.component + x.taak].laatst, volgende: oud[x.component + x.taak].volgende } : x); save(); drawObjs(); } };
+      tableEditor($('.bt', el), o.beschikbaarheid, [{ key: 'datum', label: 'Datum', type: 'date', w: '150px' }, { key: 'omschrijving', label: 'Gebeurtenis (storing, onderhoud, aanpassing)' }, { key: 'uren', label: 'Tnb (uren)', type: 'number', w: '100px' }, { key: 'sprinklers', label: 'Uitgevallen sprinklers', type: 'number', w: '150px' }], { addLabel: 'Gebeurtenis', onChange: bsTxt, newRow: () => ({ datum: todayIso(), omschrijving: '', uren: '', sprinklers: '' }) });
+      bsTxt();
       $('[data-odel]', el).onclick = () => { if (!confirmDel('Object "' + o.naam + '" verwijderen?')) return; k.objecten.splice(+el.dataset.o, 1); save(); drawObjs(); };
     });
   };
   drawObjs();
-  $('#addobj').onclick = () => { k.objecten.push(nieuwObject()); save(); drawObjs(); };
+  $('#addobj').onclick = () => { const o = nieuwObject(); o.matrix = bouwMatrix(db, o); k.objecten.push(o); save(); drawObjs(); };
   $('#na').onclick = () => { afspraakModal(); const s = $('[data-x=klantId]'); s.value = k.id; s.dispatchEvent(new Event('change')); };
   $('#nr').onclick = () => nieuwRapportModal({ klantId: k.id, objectId: k.objecten[0]?.id });
   $('#del').onclick = () => { if (!confirmDel(`Klant "${k.naam}" verwijderen? Afspraken (${afs.length}) en rapporten (${raps.length}) van deze klant worden ook verwijderd.`)) return; db.klanten.splice(db.klanten.indexOf(k), 1); db.afspraken = db.afspraken.filter(a => a.klantId !== k.id); db.rapporten = db.rapporten.filter(r => r.klantId !== k.id); save(); location.hash = '#/klanten'; };
@@ -596,77 +759,95 @@ function viewKlant(id) {
 
 /* ================= INSTELLINGEN ================= */
 function viewInstellingen() {
-  const tabs = [['bedrijf', 'Bedrijf & huisstijl'], ['rapport', 'Rapport'], ['sjabloon', 'Checklist-sjabloon (TB 80)'], ['lijsten', 'Keuzelijsten'], ['planning', 'Planning & monteurs'], ['data', 'Gegevens & back-up']];
+  const tabs = [['bedrijf', 'Bedrijf & huisstijl'], ['rapport', 'Rapport'], ['sjabloon', 'Registratiebladen (Deel C)'], ['matrix', 'Onderhoudsmatrix (Deel B)'], ['lijsten', 'Keuzelijsten'], ['planning', 'Planning & monteurs'], ['data', 'Gegevens & back-up']];
   app.innerHTML = `<div class="head"><h1>Instellingen</h1></div>
   <div class="tabs">${tabs.map(([k, l]) => `<button data-t="${k}" class="${ui.instTab === k ? 'on' : ''}">${l}</button>`).join('')}</div><div id="tab"></div>`;
   $$('.tabs button', app).forEach(b => b.onclick = () => { ui.instTab = b.dataset.t; viewInstellingen(); });
   const t = $('#tab'), s = S();
+  const compOpts = () => [{ v: '', l: 'Altijd' }, ...s.componenten.map(c => ({ v: c.code, l: c.naam })), ...s.kleptypen.map(c => ({ v: c.code, l: c.naam }))];
   if (ui.instTab === 'bedrijf') {
     t.innerHTML = `<div class="card"><h2>Bedrijfsgegevens</h2><div class="grid">
       ${field('Bedrijfsnaam', 'bedrijf.naam')}${field('Slogan / ondertitel', 'bedrijf.slogan')}${field('Adres', 'bedrijf.adres')}${field('Postcode', 'bedrijf.postcode')}${field('Plaats', 'bedrijf.plaats')}
       ${field('Telefoon', 'bedrijf.telefoon')}${field('E-mail', 'bedrijf.email')}${field('Website', 'bedrijf.website')}${field('KvK-nummer', 'bedrijf.kvk')}${field('BTW-nummer', 'bedrijf.btw')}${field('IBAN', 'bedrijf.iban')}
-      ${field('Certificering (vermeld op rapport)', 'bedrijf.certificering', 'text', 'wide')}</div></div>
+      <label class="chk"><input type="checkbox" data-f="bedrijf.gecertificeerd"> Gecertificeerd onderhoudsbedrijf (CCV-schema Onderhoud VBB-installaties)</label>
+      ${field('Certificering (voettekst rapport)', 'bedrijf.certificering', 'text', 'wide')}</div></div>
       <div class="card"><h2>Huisstijl</h2><div class="grid">
         <label class="f">Huisstijlkleur<div class="btn-row"><input type="color" data-f="kleur"><button class="btn sm ghost" id="rk">Standaard donkerrood</button></div></label>
-        <label class="f">Logo (PNG/JPG/SVG, wordt op rapporten en in menu getoond)<input type="file" accept="image/*" id="logo"></label>
+        <label class="f">Logo (PNG/JPG/SVG, op rapporten en in het menu)<input type="file" accept="image/*" id="logo"></label>
         <div>${s.bedrijf.logo ? `<img src="${s.bedrijf.logo}" style="max-height:60px;border:1px solid var(--line);border-radius:6px;padding:4px"><br><button class="btn sm danger" id="dl" style="margin-top:6px">Logo verwijderen</button>` : '<span class="hint">Geen logo — er wordt een standaard beeldmerk gebruikt.</span>'}</div>
       </div></div>`;
-    bind(t, s, p => { applyTheme(); });
+    bind(t, s, () => applyTheme());
     $('#rk').onclick = () => { s.kleur = '#8b1a1a'; save(); applyTheme(); viewInstellingen(); };
     $('#logo').onchange = e => { const f = e.target.files[0]; if (!f) return; const rd = new FileReader(); rd.onload = () => { s.bedrijf.logo = rd.result; save(); applyTheme(); viewInstellingen(); }; rd.readAsDataURL(f); };
     if ($('#dl')) $('#dl').onclick = () => { s.bedrijf.logo = ''; save(); applyTheme(); viewInstellingen(); };
   }
   if (ui.instTab === 'rapport') {
-    t.innerHTML = `<div class="card"><h2>Rapportinstellingen</h2><div class="grid g2">
-      ${field('Titel rapport', 'rapport.titel')}${field('Voorvoegsel rapportnummer (bijv. OR → OR-2026-001)', 'rapport.prefix')}
+    t.innerHTML = `<div class="card"><h2>Rapport van Onderhoud</h2><div class="grid g2">
+      ${field('Titel', 'rapport.titel')}${field('Voorvoegsel unieke referentie (bijv. RvO → RvO-2026-001)', 'rapport.prefix')}
       ${field('Normreferentie', 'rapport.norm', 'text', 'wide')}
-      ${field('Inleidende tekst (onder installatiegegevens)', 'rapport.inleiding', 'textarea', 'wide')}
-      ${field('Voettekst / disclaimer', 'rapport.voettekst', 'textarea', 'wide')}
-      <label class="chk wide"><input type="checkbox" data-f="rapport.toonLegeItems"> Ook niet-ingevulde controlepunten in de PDF tonen</label></div></div>
-      <div class="card"><h2>Standaard metingen (voor nieuwe rapporten)</h2><div id="sm"></div></div>`;
+      ${field('11 Verklaring — gecertificeerd ({bedrijf} = bedrijfsnaam)', 'rapport.verklaringGecertificeerd', 'textarea', 'wide')}
+      ${field('11 Verklaring — niet onder productcertificatie', 'rapport.verklaringNiet', 'textarea', 'wide')}
+      ${field('Voettekst', 'rapport.voettekst', 'textarea', 'wide')}
+      <label class="chk wide"><input type="checkbox" data-f="rapport.toonLegeItems"> Ook niet-ingevulde punten van Deel C in de PDF tonen</label></div></div>
+      <div class="cols"><div class="card"><h2>3 Basisinformatie (standaardregels)</h2><div id="bi"></div></div><div class="card"><h2>6 Samenvatting — onderwerpen</h2><div id="sp"></div></div></div>`;
     bind(t, s);
-    tableEditor($('#sm'), s.standaardMetingen, [{ key: 'omschrijving', label: 'Meting' }, { key: 'eenheid', label: 'Eenheid', w: '110px' }, { key: 'eis', label: 'Eis / referentie', w: '200px' }], { move: true, addLabel: 'Meting' });
+    const bi = s.rapport.basisinfo.map(n => ({ tekst: n })), sp = s.rapport.samenvattingPunten.map(n => ({ tekst: n }));
+    tableEditor($('#bi'), bi, [{ key: 'tekst', label: 'Basisinformatie' }], { move: true, onChange: () => { s.rapport.basisinfo = bi.map(x => x.tekst).filter(Boolean); save(); } });
+    tableEditor($('#sp'), sp, [{ key: 'tekst', label: 'Onderwerp' }], { move: true, onChange: () => { s.rapport.samenvattingPunten = sp.map(x => x.tekst).filter(Boolean); save(); } });
   }
   if (ui.instTab === 'sjabloon') {
     const ints = s.intervallen.map(i => ({ v: i.code, l: i.code + ' — ' + i.naam }));
-    const comps = [{ v: '', l: 'Altijd' }, ...s.componenten.map(c => ({ v: c.code, l: 'Alleen bij: ' + c.naam }))];
     const draw = () => {
-      t.innerHTML = `<div class="notice">Dit sjabloon is het onderhoudsprogramma waaruit elke nieuwe checklist wordt opgebouwd. Het is opgezet volgens de opbouw van <b>TB 80-2025</b> (CCV) en de onderhoudsfrequenties van NEN-EN 12845, inclusief de in 2025 toegevoegde onderdelen (schuim, watermist, blusmonitoren en conditiegebonden onderhoud). Controleer en vul het aan met de exacte formuleringen uit jullie TB 80-2025 exemplaar / modelonderhoudsrapport — alles is aanpasbaar. Wijzigingen gelden voor <i>nieuwe</i> rapporten.</div>
-      <div class="btn-row" style="margin-bottom:14px"><button class="btn ghost" id="sadd">+ Sectie toevoegen</button><button class="btn danger sm" id="sreset">Standaardsjabloon herstellen</button></div>
-      ${s.sjabloon ? '' : ''}${db.sjabloon.map((sec, i) => `<div class="card" data-sec="${i}"><h2><input value="${esc(sec.titel)}" data-titel style="font-weight:700;color:var(--primary-d)"><span class="sp"></span><button class="ic" data-up>↑</button><button class="ic" data-down>↓</button><button class="btn danger sm" data-del>Sectie verwijderen</button></h2><div class="items"></div></div>`).join('')}`;
+      t.innerHTML = `<div class="notice">De registratiebladen zijn letterlijk overgenomen uit <b>TB 80-2025 Bijlage 3 (normatief) — Model rapport van onderhoud, Deel C</b>, aangevuld met de (twee)wekelijkse test (hoofdstuk 6/8). Per blad stel je in bij welk component het hoort; per punt de soort (controle of meting met vereiste/gemeten waarde) en het interval. Bijlage 3 staat uitbreiden toe. Wijzigingen gelden voor <i>nieuwe</i> rapporten.</div>
+      <div class="btn-row" style="margin-bottom:14px"><button class="btn ghost" id="sadd">+ Registratieblad</button><button class="btn danger sm" id="sreset">TB 80-2025 sjabloon herstellen</button><input id="sz" placeholder="Zoek…" style="width:240px"></div>
+      ${db.sjabloon.map((sec, i) => `<details class="card sj" data-sec="${i}" style="padding:12px 16px"><summary><b>${esc(sec.nr)} ${esc(sec.titel)}</b> <span class="hint">${esc(sec.groep || '')} · ${sec.items.length} punten · ${sec.perKlep ? 'per kleppenstation' : sec.comp ? 'bij: ' + esc((compOpts().find(c => c.v === sec.comp) || {}).l || sec.comp) : 'altijd'}</span></summary>
+        <div class="grid" style="margin:12px 0"><label class="f">Nr.<input data-s="nr" value="${esc(sec.nr)}"></label><label class="f">Titel<input data-s="titel" value="${esc(sec.titel)}"></label><label class="f">Groep<input data-s="groep" value="${esc(sec.groep || '')}"></label>
+          <label class="f">Toepassing<select data-s="comp">${opt(compOpts(), sec.comp)}</select></label><label class="chk"><input type="checkbox" data-s="perKlep"${sec.perKlep ? ' checked' : ''}> Per kleppenstation herhalen</label>
+          <label class="f wide">Notitie<input data-s="notitie" value="${esc(sec.notitie || '')}"></label></div>
+        <div class="items"></div><div class="btn-row" style="margin-top:8px"><button class="ic" data-up>↑</button><button class="ic" data-down>↓</button><button class="btn danger sm" data-del>Registratieblad verwijderen</button></div></details>`).join('')}`;
       $$('[data-sec]', t).forEach(el => {
         const i = +el.dataset.sec, sec = db.sjabloon[i];
-        tableEditor($('.items', el), sec.items, [{ key: 'tekst', label: 'Controlepunt', type: 'textarea' }, { key: 'interval', label: 'Interval', type: 'select', options: ints, w: '180px' }, { key: 'comp', label: 'Toepassing', type: 'select', options: comps, w: '220px' }], { move: true, addLabel: 'Controlepunt', newRow: () => ({ id: uid(), tekst: '', interval: 'K', comp: '' }) });
-        $('[data-titel]', el).oninput = e => { sec.titel = e.target.value; save(); };
-        $('[data-del]', el).onclick = () => { if (confirmDel('Sectie "' + sec.titel + '" uit het sjabloon verwijderen?')) { db.sjabloon.splice(i, 1); save(); draw(); } };
+        let getekend = false;
+        el.addEventListener('toggle', () => { if (el.open && !getekend) { getekend = true; tableEditor($('.items', el), sec.items, [{ key: 'nr', label: 'Nr.', w: '50px' }, { key: 'sub', label: 'Subkop', w: '170px' }, { key: 'tekst', label: 'Omschrijving', type: 'textarea' }, { key: 'soort', label: 'Soort', type: 'select', options: [{ v: 'c', l: 'Controle' }, { v: 'm', l: 'Meting/registratie' }], w: '150px' }, { key: 'interval', label: 'Interval', type: 'select', options: ints, w: '190px' }, { key: 'comp', label: 'Alleen bij', type: 'select', options: compOpts, w: '170px' }], { move: true, addLabel: 'Punt', newRow: () => ({ id: uid(), nr: '', sub: '', tekst: '', soort: 'c', interval: 'J', comp: '' }) }); } });
+        $$('[data-s]', el).forEach(inp => inp.addEventListener(inp.type === 'checkbox' || inp.tagName === 'SELECT' ? 'change' : 'input', () => { sec[inp.dataset.s] = inp.type === 'checkbox' ? inp.checked : inp.value; save(); }));
+        $('[data-del]', el).onclick = () => { if (confirmDel('Registratieblad "' + sec.titel + '" uit het sjabloon verwijderen?')) { db.sjabloon.splice(i, 1); save(); draw(); } };
         $('[data-up]', el).onclick = () => { if (i > 0) { [db.sjabloon[i - 1], db.sjabloon[i]] = [db.sjabloon[i], db.sjabloon[i - 1]]; save(); draw(); } };
         $('[data-down]', el).onclick = () => { if (i < db.sjabloon.length - 1) { [db.sjabloon[i + 1], db.sjabloon[i]] = [db.sjabloon[i], db.sjabloon[i + 1]]; save(); draw(); } };
       });
-      $('#sadd').onclick = () => { db.sjabloon.push({ id: uid(), titel: 'Nieuwe sectie', items: [] }); save(); draw(); };
-      $('#sreset').onclick = () => { if (confirm('Het sjabloon terugzetten naar de standaard? Eigen wijzigingen in het sjabloon gaan verloren (bestaande rapporten blijven ongewijzigd).')) { db.sjabloon = standaardSjabloon(); save(); draw(); } };
+      $('#sz').oninput = e => { const z = e.target.value.toLowerCase(); $$('[data-sec]', t).forEach(el => { const sec = db.sjabloon[+el.dataset.sec]; el.style.display = !z || JSON.stringify(sec).toLowerCase().includes(z) ? '' : 'none'; }); };
+      $('#sadd').onclick = () => { db.sjabloon.push({ id: uid(), nr: '', titel: 'Nieuw registratieblad', groep: '', comp: '', perKlep: false, notitie: '', items: [] }); save(); draw(); };
+      $('#sreset').onclick = () => { if (confirm('Registratiebladen terugzetten naar TB 80-2025? Eigen wijzigingen in het sjabloon gaan verloren (bestaande rapporten blijven ongewijzigd).')) { db.sjabloon = standaardSjabloon(); save(); draw(); } };
     };
     draw();
   }
+  if (ui.instTab === 'matrix') {
+    t.innerHTML = `<div class="notice">Meerjaarlijkse taken uit <b>TB 80-2025 hoofdstuk 8</b> (kolom "meer jaarlijks"). Hieruit wordt per object de onderhoudsmatrix (Deel B) opgebouwd, gefilterd op de aanwezige componenten.</div>
+      <div class="card"><div id="mt"></div><button class="btn danger sm" id="mreset" style="margin-top:10px">TB 80-2025 taken herstellen</button></div>`;
+    tableEditor($('#mt'), db.matrixTaken, [{ key: 'component', label: 'Component', w: '220px' }, { key: 'taak', label: 'Taak', type: 'textarea' }, { key: 'jaren', label: 'Freq. (jaar)', type: 'number', w: '90px' }, { key: 'verwijzing', label: 'Verw.', w: '90px' }, { key: 'comp', label: 'Alleen bij', type: 'select', options: compOpts, w: '190px' }], { move: true, addLabel: 'Taak' });
+    $('#mreset').onclick = () => { if (confirm('Meerjaarlijkse taken terugzetten naar TB 80-2025?')) { db.matrixTaken = standaardMatrixTaken(); save(); viewInstellingen(); } };
+  }
   if (ui.instTab === 'lijsten') {
     t.innerHTML = `<div class="cols"><div>
-      <div class="card"><h2>Onderhoudstypen</h2><p class="hint">Per type de intervalcodes (kommagescheiden) die in de checklist worden opgenomen.</p><div id="ot"></div></div>
+      <div class="card"><h2>Onderhoudstypen</h2><p class="hint">Per type de intervalcodes (kommagescheiden) die in Deel C worden opgenomen. TB 80: (twee)wekelijkse taken worden ook bij het jaarlijks onderhoud uitgevoerd.</p><div id="ot"></div></div>
       <div class="card"><h2>Intervallen</h2><div id="iv"></div></div>
-      <div class="card"><h2>Componenten</h2><p class="hint">Gebruik de code in het sjabloon (kolom Toepassing).</p><div id="cp"></div></div></div><div>
-      <div class="card"><h2>Categorieën tekortkomingen</h2><div id="ct"></div></div>
-      <div class="card"><h2>Conclusies</h2><div id="cc"></div></div>
+      <div class="card"><h2>Componenten</h2><p class="hint">De code koppelt registratiebladen en matrixtaken aan een component.</p><div id="cp"></div></div>
+      <div class="card"><h2>Soorten kleppenstations</h2><div id="kt"></div></div></div><div>
+      <div class="card"><h2>Gebreken (punt 7 en 8)</h2><p class="hint">Code W = punt 7 (kan wachten), code N = punt 8 (kan niet wachten).</p><div id="ct"></div></div>
+      <div class="card"><h2>Eindoordelen</h2><div id="cc"></div></div>
       <div class="card"><h2>Systeemtypes</h2><div id="sy"></div></div></div></div>`;
-    tableEditor($('#ot'), s.onderhoudsTypen, [{ key: 'naam', label: 'Naam' }, { key: 'intervallen', label: 'Intervallen', w: '200px', ph: 'A,K,H,J' }], { move: true, addLabel: 'Onderhoudstype' });
+    tableEditor($('#ot'), s.onderhoudsTypen, [{ key: 'naam', label: 'Naam' }, { key: 'intervallen', label: 'Intervallen', w: '160px', ph: 'W,J,MJ' }], { move: true, addLabel: 'Onderhoudstype' });
     tableEditor($('#iv'), s.intervallen, [{ key: 'code', label: 'Code', w: '80px' }, { key: 'naam', label: 'Omschrijving' }], { move: true, addLabel: 'Interval' });
-    tableEditor($('#cp'), s.componenten, [{ key: 'code', label: 'Code', w: '110px' }, { key: 'naam', label: 'Naam' }], { move: true, addLabel: 'Component' });
-    tableEditor($('#ct'), s.categorieen, [{ key: 'code', label: 'Code', w: '60px' }, { key: 'naam', label: 'Naam', w: '130px' }, { key: 'omschrijving', label: 'Omschrijving', type: 'textarea' }, { key: 'termijn', label: 'Std. termijn', w: '100px' }, { key: 'kleur', label: 'Kleur', type: 'color', w: '60px' }], { move: true, addLabel: 'Categorie' });
-    tableEditor($('#cc'), s.conclusies, [{ key: 'naam', label: 'Conclusie', type: 'textarea' }, { key: 'kleur', label: 'Kleur', type: 'color', w: '60px' }], { move: true, addLabel: 'Conclusie' });
+    tableEditor($('#cp'), s.componenten, [{ key: 'code', label: 'Code', w: '110px' }, { key: 'naam', label: 'Naam' }, { key: 'groep', label: 'Groep', w: '170px' }], { move: true, addLabel: 'Component' });
+    tableEditor($('#kt'), s.kleptypen, [{ key: 'code', label: 'Code', w: '110px' }, { key: 'naam', label: 'Naam' }], { addLabel: 'Kleptype' });
+    tableEditor($('#ct'), s.categorieen, [{ key: 'code', label: 'Code', w: '60px' }, { key: 'naam', label: 'Naam' }, { key: 'kort', label: 'Kort', w: '120px' }, { key: 'termijn', label: 'Std. termijn', w: '120px' }, { key: 'kleur', label: 'Kleur', type: 'color', w: '60px' }], { addLabel: 'Categorie' });
+    tableEditor($('#cc'), s.conclusies, [{ key: 'naam', label: 'Eindoordeel', type: 'textarea' }, { key: 'kleur', label: 'Kleur', type: 'color', w: '60px' }], { move: true, addLabel: 'Eindoordeel' });
     const sy = s.systeemTypes.map(n => ({ naam: n }));
     tableEditor($('#sy'), sy, [{ key: 'naam', label: 'Systeemtype' }], { move: true, addLabel: 'Systeemtype', onChange: () => { s.systeemTypes = sy.map(x => x.naam).filter(Boolean); save(); } });
   }
   if (ui.instTab === 'planning') {
-    t.innerHTML = `<div class="cols"><div><div class="card"><h2>Monteurs</h2><div id="mo"></div></div><div class="card"><h2>Afspraakstatussen</h2><div id="as"></div></div></div>
-      <div class="card"><h2>Soorten afspraken</h2><p class="hint">Tip: gebruik dezelfde naam als een onderhoudstype, dan wordt bij "rapport maken" automatisch de juiste checklist gekozen.</p><div id="at"></div></div></div>`;
-    tableEditor($('#mo'), s.monteurs, [{ key: 'naam', label: 'Naam' }, { key: 'telefoon', label: 'Telefoon', w: '140px' }], { move: true, addLabel: 'Monteur' });
+    t.innerHTML = `<div class="cols"><div><div class="card"><h2>Monteurs / onderhoudsdeskundigen</h2><div id="mo"></div></div><div class="card"><h2>Afspraakstatussen</h2><div id="as"></div></div></div>
+      <div class="card"><h2>Soorten afspraken</h2><p class="hint">Tip: gebruik dezelfde naam als een onderhoudstype, dan wordt bij "rapport maken" automatisch het juiste type gekozen.</p><div id="at"></div></div></div>`;
+    tableEditor($('#mo'), s.monteurs, [{ key: 'naam', label: 'Naam' }, { key: 'functie', label: 'Functie', w: '200px' }, { key: 'telefoon', label: 'Telefoon', w: '130px' }], { move: true, addLabel: 'Monteur' });
     tableEditor($('#at'), s.afspraakTypes, [{ key: 'naam', label: 'Naam' }, { key: 'kleur', label: 'Kleur', type: 'color', w: '60px' }], { move: true, addLabel: 'Soort afspraak' });
     const st = s.afspraakStatussen.map(n => ({ naam: n }));
     tableEditor($('#as'), st, [{ key: 'naam', label: 'Status' }], { move: true, addLabel: 'Status', onChange: () => { s.afspraakStatussen = st.map(x => x.naam).filter(Boolean); save(); } });
@@ -674,13 +855,13 @@ function viewInstellingen() {
   if (ui.instTab === 'data') {
     t.innerHTML = `<div class="card"><h2>Gegevens</h2>
       <p>Opslag: ${useServer ? '<b>lokaal bestand</b> <code>data/sprinklertechniek.json</code> (met automatische dagelijkse back-up in <code>data/backups</code>)' : '<b>browseropslag</b> (start <code>server.py</code> voor opslag in een bestand)'}.</p>
-      <p class="hint">${db.klanten.length} klanten · ${db.afspraken.length} afspraken · ${db.rapporten.length} rapporten</p>
+      <p class="hint">${db.klanten.length} klanten · ${db.afspraken.length} afspraken · ${db.rapporten.length} rapporten${db.archiefV1 ? ` · ${db.archiefV1.length} rapporten in archief (oude opzet)` : ''}</p>
       <div class="btn-row"><button class="btn" id="exp">⤓ Back-up downloaden (JSON)</button><label class="btn ghost">⤒ Back-up terugzetten<input type="file" accept=".json" id="imp" hidden></label></div></div>
       <div class="card"><h2>Opnieuw beginnen</h2><p class="hint">Gebruik dit om de voorbeelden te verwijderen zodra je met echte gegevens gaat werken.</p>
       <div class="btn-row"><button class="btn danger" id="leeg">Voorbeelden verwijderen (instellingen behouden)</button><button class="btn danger" id="vb">Voorbeeldgegevens opnieuw laden</button></div></div>`;
     $('#exp').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(db, null, 1)], { type: 'application/json' })); a.download = `sprinklertechniek-backup-${todayIso()}.json`; a.click(); };
-    $('#imp').onchange = e => { const f = e.target.files[0]; if (!f) return; const rd = new FileReader(); rd.onload = () => { try { const d = JSON.parse(rd.result); if (!d.instellingen) throw 0; if (!confirm('Alle huidige gegevens vervangen door deze back-up?')) return; db = d; migrate(); save(true); applyTheme(); toast('Back-up teruggezet'); viewInstellingen(); } catch { alert('Dit is geen geldig back-upbestand.'); } }; rd.readAsText(f); };
-    $('#leeg').onclick = () => { if (confirm('Alle klanten, afspraken en rapporten verwijderen? Instellingen en sjabloon blijven behouden.')) { db.klanten = []; db.afspraken = []; db.rapporten = []; save(true); viewInstellingen(); } };
+    $('#imp').onchange = e => { const f = e.target.files[0]; if (!f) return; const rd = new FileReader(); rd.onload = () => { try { const d = JSON.parse(rd.result); if (!d.instellingen) throw 0; if (!confirm('Alle huidige gegevens vervangen door deze back-up?')) return; db = d; if ((db.versie || 1) < DATA_VERSIE) migreerNaarV2(); migrate(); save(true); applyTheme(); toast('Back-up teruggezet'); viewInstellingen(); } catch { alert('Dit is geen geldig back-upbestand.'); } }; rd.readAsText(f); };
+    $('#leeg').onclick = () => { if (confirm('Alle klanten, afspraken en rapporten verwijderen? Instellingen en sjablonen blijven behouden.')) { db.klanten = []; db.afspraken = []; db.rapporten = []; save(true); viewInstellingen(); } };
     $('#vb').onclick = () => { if (confirm('Alle gegevens én instellingen vervangen door de voorbeeldgegevens?')) { db = voorbeeldData(); save(true); applyTheme(); viewInstellingen(); } };
   }
 }
