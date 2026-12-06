@@ -405,7 +405,7 @@ const LEEG_CONTACT = () => ({ naam: '', telefoon: '', telefoonBuiten: '', email:
 function nieuwLogboek(db, k, o) {
   const b = db.instellingen.bedrijf;
   return {
-    foto: '', fotoBron: '',
+    foto: '', fotoBron: '', storingsnummer: b.telefoon, storingTekst: 'Na kantoortijd wordt u automatisch doorverbonden met de dienstdoende servicemonteur.',
     contacten: {
       eigenaar: { naam: k ? k.naam : '', telefoon: k ? k.telefoon || '' : '', telefoonBuiten: '', email: k ? k.email || '' : '' },
       gebruiker: { naam: k ? k.naam : '', telefoon: k ? k.telefoon || '' : '', telefoonBuiten: '', email: k ? k.email || '' : '' },

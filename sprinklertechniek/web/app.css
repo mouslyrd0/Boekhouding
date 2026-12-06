@@ -332,3 +332,15 @@ details.sj[open]{box-shadow:0 2px 10px rgba(60,0,0,.08)}
 .lbx-inhoud-groot .lbx-inhoud-k{font-size:16pt;margin-top:6mm}
 .lbx-inhoud-groot .lbx-inhoud-r{font-size:12pt;padding:2.2mm 0}
 .lbx-pag .lbx-sectie:first-of-type{margin-top:0}
+/* 1.3 afmelden en sturingen overbruggen */
+.lbx-storing{display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:6mm;border:.8mm solid var(--zw);border-left:4mm solid var(--primary);padding:3mm 5mm;margin:4mm 0 6mm}
+.lbx-storing span{font-family:var(--cond);font-weight:800;font-size:16pt;text-transform:uppercase;color:var(--primary)}
+.lbx-storing b{font-family:var(--cond);font-weight:800;font-size:22pt;letter-spacing:.02em}
+.lbx-storing div{grid-column:1 / -1;font-size:9pt;color:#4a4242;margin-top:1mm}
+.lbx-afm{width:100%;border-collapse:collapse;border:.6mm solid var(--zw);margin-bottom:6mm;table-layout:fixed}
+.lbx-afm-t{background:var(--primary);color:#fff;font-family:var(--cond);font-weight:700;font-size:13pt;text-transform:uppercase;letter-spacing:.04em;text-align:left;padding:1.6mm 3mm}
+.lbx-afm td{border:.25mm solid #8d8282;height:9mm;padding:0 3mm;font-size:10pt}
+.lbx-afm-k td{background:var(--zw);color:#fff;font-family:var(--cond);font-weight:600;text-transform:uppercase;font-size:9.5pt;letter-spacing:.03em;height:7mm}
+.lbx-afm-l{font-weight:700}
+.lbx-afm-aantal td{background:#efe8e8;font-family:var(--cond);font-weight:700;text-transform:uppercase;font-size:10.5pt}
+.lbx-afm-aantal td:nth-child(2){background:#fff;border:.6mm solid var(--zw)}

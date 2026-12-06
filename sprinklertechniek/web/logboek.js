@@ -59,9 +59,13 @@ function viewLogboek(id) {
     <h3>Adresgegevens van de installatie</h3><div class="grid g2">${field('Straat en nummer', 'adres')}${field('Postcode en plaats', 'plaats')}</div>
     <div class="lb-contacten">${CONTACTEN.map(contactVelden).join('')}</div></div>
 
-  <div class="card"><h2>1.3 Installatiebeschikbaarheid</h2>
-    <div class="grid">${field('Vereiste installatiebeschikbaarheid (%)', 'installatie.beschikbaarheidEis')}${field('Totaal aantal aangesloten sprinklers', 'installatie.aantalSprinklers', 'number')}</div>
-    <p class="hint">Deze waarden komen ook op het logboekformulier (2.1). De rest wordt op locatie ingevuld.</p></div>`;
+  <div class="card"><h2>1.3 Afmelden en sturingen overbruggen</h2>
+    <div class="grid g2">${field('Storingsnummer onderhoudsbedrijf', 'logboek.storingsnummer')}${field('Tekst onder het storingsnummer', 'logboek.storingTekst')}</div>
+    <p class="hint">De rest van deze pagina (posten om af te melden, OMS-nummers, sturingen die overbrugd moeten worden en het aantal uit te schakelen) wordt leeg afgedrukt en op locatie met de pen ingevuld.</p></div>
+
+  <div class="card"><h2>Gegevens voor het logboekformulier (2.1)</h2>
+    <div class="grid">${field('Totaal aantal aangesloten sprinklers', 'installatie.aantalSprinklers', 'number')}${field('Minimaal vereiste systeembeschikbaarheid (%)', 'installatie.beschikbaarheidEis')}</div>
+    <p class="hint">Deze waarden worden vooraf ingevuld op elk blad van het logboekformulier.</p></div>`;
 
   bind(app, o);
   $('#lbfile').onchange = e => { const f = e.target.files[0]; if (!f) return; leesFoto(f, url => { lb.foto = url; save(); toast('Foto opgeslagen'); viewLogboek(id); }); };
@@ -115,7 +119,7 @@ function viewLogboekPrint(id) {
     <div class="lbx-inhoud lbx-inhoud-groot">
       <div class="lbx-inhoud-t">Inhoud</div>
       <div class="lbx-inhoud-k"><b>1</b> Informatie</div>
-      <div class="lbx-inhoud-r"><span>1.1</span>Doel van het logboek</div><div class="lbx-inhoud-r"><span>1.2</span>Object- en contactgegevens</div><div class="lbx-inhoud-r"><span>1.3</span>Installatiebeschikbaarheid</div>
+      <div class="lbx-inhoud-r"><span>1.1</span>Doel van het logboek</div><div class="lbx-inhoud-r"><span>1.2</span>Object- en contactgegevens</div><div class="lbx-inhoud-r"><span>1.3</span>Afmelden en sturingen overbruggen</div>
       <div class="lbx-inhoud-k"><b>2</b> Registraties</div>
       <div class="lbx-inhoud-r"><span>2.1</span>Logboekformulieren</div><div class="lbx-inhoud-r"><span>2.2</span>Rapportages (twee)wekelijkse test</div><div class="lbx-inhoud-r"><span>2.3</span>Rapportages van de inspectie-instelling</div>
     </div>
@@ -128,10 +132,31 @@ function viewLogboekPrint(id) {
     ${sectie('1.2', 'Object- en contactgegevens')}
     <div class="lbx-adres"><div><span>Straat en nummer</span><b>${esc(o.adres || '')}</b></div><div><span>Postcode en plaats</span><b>${esc(o.plaats || '')}</b></div></div>
     <div class="lbx-ct-grid">${CONTACTEN.map(contactBlok).join('')}</div>
-    ${sectie('1.3', 'Installatiebeschikbaarheid')}
-    <div class="lbx-eis">De vereiste installatiebeschikbaarheid voor deze installatie bedraagt <b>${eis ? esc(eis) : '&nbsp;'}</b> %</div>
-    <p>Een VBB-installatie moet gedurende een vooraf gedefinieerde tijd, uitgedrukt in een percentage beschikbaarheid, in staat zijn om te functioneren. Het is voor de berekeningsmethodiek van de installatiebeschikbaarheid belangrijk dat rekening wordt gehouden met de soort storing respectievelijk handelingen aan de VBB-installatie en de impact die deze hebben op de functionaliteit. De totale uitval van de watervoorziening heeft een andere impact dan de uitval van een sectie (alarmklep).</p>
-    <div class="lbx-formule"><b>Berekening (TB 80 §4.2)</b>Beschikbaarheid = (H − Σ R<sub>nb</sub> × T<sub>nb</sub>) / H × 100%. H = 8760 uur (8784 in een schrikkeljaar). T<sub>nb</sub> = tijd niet beschikbaar in uren. R<sub>nb</sub> = aantal sprinklers buiten bedrijf / totaal aantal aangesloten sprinklers.</div>
+  </section>
+  <section class="lbx-pag">
+    ${kopbalk}
+    ${sectie('1.3', 'Afmelden en sturingen overbruggen')}
+    <p class="lbx-klein">Bij werkzaamheden, storing of buitenbedrijfstelling van de installatie: eerst afmelden bij de onderstaande posten en daarna de aangegeven sturingen overbruggen. Na afloop alles terugzetten en de installatie weer aanmelden.</p>
+    <div class="lbx-storing"><span>Storingen</span><b>${esc(lb.storingsnummer || '')}</b><div>${esc(lb.storingTekst || '')}</div></div>
+    <table class="lbx-afm">
+      <tr><th colspan="3" class="lbx-afm-t">Meld de installatie af bij de onderstaande posten</th></tr>
+      <tr class="lbx-afm-k"><td style="width:34%">Organisatie</td><td style="width:33%">Telefoon</td><td>OMS / aansluitnummer</td></tr>
+      <tr><td class="lbx-afm-l">Brandweer</td><td></td><td></td></tr>
+      <tr><td class="lbx-afm-l">PAC</td><td></td><td></td></tr>
+      <tr><td></td><td></td><td></td></tr>
+      <tr class="lbx-afm-k"><td>Via internet / hyperlink</td><td>Internetadres</td><td>Wachtwoord en code</td></tr>
+      <tr><td></td><td></td><td></td></tr>
+      <tr><td></td><td></td><td></td></tr>
+    </table>
+    <table class="lbx-afm">
+      <tr><th colspan="3" class="lbx-afm-t">Overbrug de hieronder aangegeven sturingen</th></tr>
+      ${Array.from({ length: 7 }, () => '<tr><td colspan="3"></td></tr>').join('')}
+      <tr class="lbx-afm-aantal"><td style="width:34%">Aantal uitschakelen</td><td style="width:20%"></td><td>stuks</td></tr>
+    </table>
+    <table class="lbx-afm">
+      <tr><th colspan="3" class="lbx-afm-t">Aanvullende informatie</th></tr>
+      ${Array.from({ length: 3 }, () => '<tr><td colspan="3"></td></tr>').join('')}
+    </table>
   </section>`;
 
   const f21 = Array.from({ length: n.f21 }, (_, i) => `
