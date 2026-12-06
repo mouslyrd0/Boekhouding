@@ -18,6 +18,14 @@ Lokale webapplicatie (draait op `http://localhost:8080`) voor:
     en eigen regels in de onderhoudsmatrix; metingen met vereiste én gemeten waarde. Componenten kun je ook in het
     rapport zelf toevoegen, verwijderen of hernoemen: de bladen en matrix werken direct mee, ingevulde gegevens blijven staan
   - (twee)wekelijkse test en controle (hoofdstuk 6/8), jaarlijks en meerjaarlijks onderhoud
+- **Vooraf bepalen wat je doet**: bij een nieuw rapport kies je het onderhoudstype (bv. *Jaarlijks onderhoud
+  sprinklerinstallatie (excl. pompsets)*, *Jaarlijks onderhoud dieselpompset*, *elektropompset*, *onderwaterpomp*,
+  *bronpomp*) en vink je de componenten van het object aan die je onderhoudt. Alleen die componenten krijgen een
+  registratieblad en matrixregels (*deelonderhoud*; de vervaldatum van het object schuift dan niet door).
+  Per onderhoudstype stel je in Instellingen › Keuzelijsten in welke registratiebladen erbij horen.
+- **Vaste normteksten**: de controleteksten (Deel C) en de componenten/taken van de onderhoudsmatrix (hoofdstuk 12)
+  zijn in het rapport niet aanpasbaar; componenten beheer je bij de klant/het object.
+- **Maateenheid achter elke meting** (bar, °C, A, V, m, m³, l/min, MΩ, h, s, % …), ook in de PDF
 - **Vervaldatum-bewaking** (TB 80 §7.2): waarschuwing bij onderhoud meer dan 2 maanden na de vervaldatum;
   bij "Afronden" schuift de vervaldatum door en wordt de matrix bij het object opgeslagen
 - **Installatiebeschikbaarheid** (TB 80 §4.2) per object berekend uit de geregistreerde gebeurtenissen

@@ -2,7 +2,7 @@
    Alles hieronder is in de app zelf aan te passen via Instellingen. */
 'use strict';
 
-const DATA_VERSIE = 3;
+const DATA_VERSIE = 4;
 const uid = () => Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-4);
 const iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
@@ -42,6 +42,11 @@ function standaardInstellingen() {
       { naam: 'Jaarlijks + meerjaarlijks onderhoud', kleur: '#6b1d5c' },
       { naam: '(Twee)wekelijkse test en controle', kleur: '#c2571a' },
       { naam: 'Storing / reparatie', kleur: '#d1121b' },
+      { naam: 'Jaarlijks onderhoud sprinklerinstallatie (excl. pompsets)', kleur: '#a8322d' },
+      { naam: 'Jaarlijks onderhoud dieselpompset', kleur: '#7a4b12' },
+      { naam: 'Jaarlijks onderhoud elektropompset', kleur: '#9a6a12' },
+      { naam: 'Jaarlijks onderhoud onderwaterpomp', kleur: '#3d6b2a' },
+      { naam: 'Jaarlijks onderhoud bronpomp', kleur: '#2f6b5e' },
       { naam: 'Capaciteitstest / pompproef', kleur: '#1f7a3d' },
       { naam: 'Inwendig leidingonderzoek', kleur: '#14596b' },
       { naam: 'Inspectie begeleiding', kleur: '#2a5d9f' },
@@ -54,10 +59,7 @@ function standaardInstellingen() {
       { code: 'MJ', naam: 'Meerjaarlijks (volgens onderhoudsmatrix)' }
     ],
     onderhoudsTypen: [
-      { naam: 'Jaarlijks onderhoud', intervallen: 'W,J' },
-      { naam: 'Jaarlijks + meerjaarlijks onderhoud', intervallen: 'W,J,MJ' },
-      { naam: '(Twee)wekelijkse test en controle', intervallen: 'W' },
-      { naam: 'Storing / reparatie', intervallen: '' }
+      ...standaardOnderhoudsTypen()
     ],
     systeemTypes: ['Sprinklerinstallatie (nat)', 'Sprinklerinstallatie (droog)', 'Sprinklerinstallatie (nat/droog)', 'Sprinklerinstallatie met pre-action', 'Watersproei-installatie (deluge)', 'Schuimbijmeng-installatie', 'Zwaarschuim-installatie', 'Middelschuim-installatie', 'Lichtschuim-installatie', 'Lage druk watermistinstallatie', 'Hoge druk watermistinstallatie', 'Bluswaterleidingsysteem met hydranten', 'Blusmonitoren'],
     categorieen: [
@@ -70,6 +72,52 @@ function standaardInstellingen() {
       { naam: 'De VBB-installatie is niet (volledig) operationeel — direct actie vereist', kleur: '#b3121b' }
     ]
   };
+}
+
+/* Onderhoudstypen. intervallen = welke punten (W/J/MJ); bladen + modus = welke registratiebladen:
+   modus 'zonder' = alle bladen behalve de genoemde, modus 'alleen' = uitsluitend de genoemde. */
+const POMPSETS = ['b18', 'b19', 'b20', 'b21'];
+function standaardOnderhoudsTypen() {
+  return [
+    { naam: 'Jaarlijks onderhoud', intervallen: 'W,J', modus: 'zonder', bladen: [] },
+    { naam: 'Jaarlijks + meerjaarlijks onderhoud', intervallen: 'W,J,MJ', modus: 'zonder', bladen: [] },
+    { naam: '(Twee)wekelijkse test en controle', intervallen: 'W', modus: 'zonder', bladen: [] },
+    { naam: 'Jaarlijks onderhoud sprinklerinstallatie (excl. pompsets)', intervallen: 'W,J', modus: 'zonder', bladen: POMPSETS.slice() },
+    { naam: 'Jaarlijks onderhoud dieselpompset', intervallen: 'J', modus: 'alleen', bladen: ['b18'] },
+    { naam: 'Jaarlijks onderhoud elektropompset', intervallen: 'J', modus: 'alleen', bladen: ['b19'] },
+    { naam: 'Jaarlijks onderhoud onderwaterpomp', intervallen: 'J', modus: 'alleen', bladen: ['b20'] },
+    { naam: 'Jaarlijks onderhoud bronpomp', intervallen: 'J', modus: 'alleen', bladen: ['b21'] },
+    { naam: 'Storing / reparatie', intervallen: '', modus: 'zonder', bladen: [] }
+  ];
+}
+function bladInType(t, id) {
+  if (!t) return true; const l = t.bladen || [];
+  return t.modus === 'alleen' ? l.includes(id) : !l.includes(id);
+}
+/* Maateenheid (kenmerk) achter de in te vullen waarde, afgeleid uit de normtekst */
+function raadKenmerk(tekst, blad) {
+  const t = (tekst || '').toLowerCase();
+  const R = [
+    [/aantal en type|accupeil|visuele controle|verschuimingsgetal|filmvorming|sediment|batch|locatie|type sprinkler|type concentraat|fabrikant|merknaam|\bsin\b|omschrijving|conclusie|resultaten|alcohol|visuele eigenschappen|suppletie|waterkwaliteit|bij de bovengenoemde/, ''],
+    [/bouwjaar/, 'jaar'], [/seconden/, 's'], [/uitwateringstijd/, 'min'],
+    [/datum|laatste vervanging/, 'datum'],
+    [/isolatieweerstand/, 'MΩ'], [/spanning \(v\) en capaciteit/, 'V / Ah'], [/capaciteitsmeting/, 'Ah'], [/spanning/, 'V'],
+    [/\bstroom/, 'A'], [/toerental/, 'omw/min'], [/draaiuren/, 'h'], [/opvoerhoogte/, 'm'],
+    [/homogeniteit|concentratie|bijmengpercentage/, '%'], [/soortelijke massa/, 'kg/l'], [/ph meting/, 'pH'], [/viscositeit/, 'mPa·s'],
+    [/nok afstand/, 'mm'], [/slagen|aantal/, 'st.'],
+    [/inhoud/, ['b51', 'b52'].includes(blad) ? 'l' : 'm³'],
+    [/waterniveau|niveauschakelaar/, 'm'],
+    [/capaciteitstest|debiet punt|vereist debiet/, 'l/min · bar'],
+    [/nul.?opbrengst|druk|manometer/, 'bar'],
+    [/debiet/, 'l/min'],
+    [/temperatuur|thermostat|tracing|verwarming/, '°C']
+  ];
+  for (const [re, k] of R) if (re.test(t)) return k;
+  return '';
+}
+function zetKenmerken(sjabloon) {
+  sjabloon.forEach(sec => sec.items.forEach(it => { if (it.kenmerk === undefined) it.kenmerk = it.soort === 'm' ? raadKenmerk(it.tekst, sec.id) : ''; }));
+  return sjabloon;
 }
 
 /* (Twee)wekelijkse test en controle — TB 80-2025 hoofdstuk 6 en 8.
@@ -139,7 +187,7 @@ function standaardSjabloon() {
   const bladen = clone(TB80_REGISTRATIEBLADEN);
   const i48 = bladen.findIndex(s => s.id === 'b48');
   bladen.splice(i48 + 1, 0, signaleringSectie());
-  return [wekelijkseSectie(), ...bladen];
+  return zetKenmerken([wekelijkseSectie(), ...bladen]);
 }
 
 /* Meerjaarlijkse taken — TB 80-2025 hoofdstuk 8 (kolom "meer jaarlijks") → Deel B onderhoudsmatrix */
@@ -228,12 +276,13 @@ function bouwChecklist(db, typeNaam, eenheden) {
   const out = [];
   const kopie = (sec, e) => {
     const items = sec.items.filter(it => codes.includes(it.interval) && heeftComp(db, eenheden, it.comp))
-      .map(it => ({ id: uid(), bron: it.id, nr: it.nr, sub: it.sub || '', tekst: it.tekst, soort: it.soort || 'c', interval: it.interval, status: '', vereist: '', gemeten: '', opmerking: '' }));
+      .map(it => ({ id: uid(), bron: it.id, nr: it.nr, sub: it.sub || '', tekst: it.tekst, soort: it.soort || 'c', kenmerk: it.kenmerk || '', interval: it.interval, status: '', vereist: '', gemeten: '', opmerking: '' }));
     if (sec.id === 'w') items.forEach((x, n) => { x.nr = String(n + 1); });
     const label = e ? eenheidLabel(e) : '';
     if (items.length) out.push({ id: uid(), bron: sec.id, eenheid: e ? e.id : '', nr: sec.nr, titel: sec.titel + (label ? ' — ' + label : ''), groep: sec.groep, notitie: sec.notitie || '', items });
   };
   db.sjabloon.forEach(sec => {
+    if (!bladInType(t, sec.id)) return;
     if (sec.soort === 'component') eenheden.filter(e => e.blad === sec.id).forEach(e => kopie(sec, e));
     else if (heeftComp(db, eenheden, sec.comp)) kopie(sec);
   });
@@ -270,6 +319,14 @@ function syncMatrix(db, oud, eenheden) {
   oud.forEach(x => { if (!used.has(x) && (!x.eenheid || ids.has(x.eenheid))) res.push(x); });
   return res;
 }
+/* Matrix van een (deel)rapport terugschrijven naar het object: alleen de betreffende regels bijwerken */
+function matrixTerug(objMatrix, rMatrix) {
+  rMatrix.forEach(x => {
+    const m = objMatrix.find(o => x.eenheid ? (o.eenheid === x.eenheid && o.basis === x.basis && o.taak === x.taak) : (!o.eenheid && o.component === x.component && o.taak === x.taak));
+    if (m) Object.assign(m, { laatst: x.laatst, volgende: x.volgende, jaren: x.jaren, uitgevoerd: false });
+    else objMatrix.push({ ...clone(x), id: uid(), uitgevoerd: false });
+  });
+}
 /* Registratiebladen van een rapport bijwerken na wijziging van eenheden (zonder ingevulde data te verliezen) */
 function syncChecklist(db, r) {
   const E = r.eenheden || []; const byId = {}; E.forEach(e => byId[e.id] = e);
@@ -295,7 +352,7 @@ function volgendRapportNummer(db, datum) {
     .reduce((m, r) => Math.max(m, parseInt(r.nummer.slice(pre.length)) || 0), 0);
   return pre + String(max + 1).padStart(3, '0');
 }
-function maakRapport(db, { klantId, objectId, afspraakId, type, datum, monteur }) {
+function maakRapport(db, { klantId, objectId, afspraakId, type, datum, monteur, eenheidIds }) {
   const klant = db.klanten.find(k => k.id === klantId);
   const obj = klant && klant.objecten.find(o => o.id === objectId);
   datum = datum || iso(new Date());
@@ -303,19 +360,24 @@ function maakRapport(db, { klantId, objectId, afspraakId, type, datum, monteur }
   const m = S.monteurs.find(x => x.naam === monteur) || {};
   const t = S.onderhoudsTypen.find(x => x.naam === type);
   const iv = (t ? t.intervallen : '').split(',');
-  const uitgevoerd = [iv.includes('W') && !iv.includes('J') ? '(Twee)wekelijkse test en controle' : '', iv.includes('J') ? 'Alle (twee)wekelijkse en jaarlijkse onderhoudswerkzaamheden' : '', iv.includes('MJ') ? 'Meerjaarlijkse onderhoudswerkzaamheden volgens de onderhoudsmatrix (Deel B)' : ''].filter(Boolean);
+  let uitgevoerd = [iv.includes('W') && !iv.includes('J') ? '(Twee)wekelijkse test en controle' : '', iv.includes('J') ? 'Alle (twee)wekelijkse en jaarlijkse onderhoudswerkzaamheden' : '', iv.includes('MJ') ? 'Meerjaarlijkse onderhoudswerkzaamheden volgens de onderhoudsmatrix (Deel B)' : ''].filter(Boolean);
   // vorige rapport van dit object → matrix overnemen
   const vorige = db.rapporten.filter(r => r.objectId === objectId).sort((a, b) => b.datum.localeCompare(a.datum))[0];
-  const eenheden = obj ? clone(obj.eenheden || []) : [];
-  const matrix = obj && obj.matrix && obj.matrix.length ? clone(obj.matrix) : (vorige ? clone(vorige.matrix) : bouwMatrix(db, eenheden));
+  const alle = obj ? (obj.eenheden || []) : [];
+  const eenheden = clone(eenheidIds ? alle.filter(e => eenheidIds.includes(e.id)) : alle.filter(e => bladInType(t, e.blad)));
+  const deel = eenheden.length < alle.length || (t && t.modus === 'alleen');
+  const ids = new Set(eenheden.map(e => e.id));
+  let matrix = obj && obj.matrix && obj.matrix.length ? clone(obj.matrix) : (vorige ? clone(vorige.matrix) : bouwMatrix(db, alle));
+  if (deel) matrix = matrix.filter(x => x.eenheid && ids.has(x.eenheid));
   matrix.forEach(x => { x.id = uid(); x.uitgevoerd = false; });
+  if (deel) uitgevoerd = [type + ' van: ' + eenheden.map(eenheidLabel).join('; ')].concat(uitgevoerd.filter(x => x.startsWith('Meerjaarlijkse')));
   return {
     id: uid(), nummer: volgendRapportNummer(db, datum), klantId, objectId, afspraakId: afspraakId || '',
     datum, monteur: monteur || '', functie: m.functie || '', deskundige: '', onderhoudsType: type, status: 'Concept', uren: '', referentie: '',
     vervaldatum: obj ? obj.vervaldatum || '' : '', volgendOnderhoud: '',
     beheerder: obj ? clone(obj.beheerder || {}) : {},
     installatie: obj ? clone(obj.installatie) : {},
-    eenheden,
+    eenheden, deelonderhoud: deel,
     productcertificatie: S.bedrijf.gecertificeerd ? 'wel' : 'niet',
     uitgevoerd: uitgevoerd.map(x => '• ' + x).join('\n'),
     onderaannemers: [],
@@ -441,7 +503,7 @@ function voorbeeldData() {
     zet(r, 'Dieselmotor', 'Het 100% debiet punt', { vereist: '7.500 l/min @ 8,5 bar', gemeten: '7.620 l/min @ 8,9 bar' });
     zet(r, 'Dieselmotor', 'Het 150% debiet punt', { vereist: '11.250 l/min @ ≥ 5,9 bar', gemeten: '11.300 l/min @ 6,2 bar' });
     zet(r, 'Dieselmotor', 'Inschakeldruk', { vereist: '6,0 bar', gemeten: '5,8 bar' });
-    zet(r, 'Dieselmotor', 'Draaiuren', { vereist: '≥ 26 h/jaar', gemeten: '412 h (totaal)' });
+    zet(r, 'Dieselmotor', 'Draaiuren', { vereist: '≥ 26', gemeten: '31', opmerking: 'Afgelopen jaar; tellerstand totaal 412 h' });
     zet(r, 'Dieselmotor', 'Gemeten laadspanning', { status: 'afw', vereist: '≥ 24 V', gemeten: '22,8 V', opmerking: 'Accuset 2 houdt spanning niet vast bij 6 startpogingen' });
     zet(r, 'Elektromotor', 'Het 100% debiet punt', { vereist: '7.500 l/min @ 8,5 bar', gemeten: '7.580 l/min @ 8,8 bar' });
     zet(r, 'Elektromotor', 'Inschakeldruk', { vereist: '6,2 bar', gemeten: '6,2 bar' });
@@ -452,7 +514,7 @@ function voorbeeldData() {
     zet(r, 'Natte alarmklep 4,', 'Goede werking vertragingskamer', { status: 'afw', opmerking: 'Waterslagbel trage aanloop (12 s); vertragingskamer gereinigd, nu 6 s' });
     zet(r, 'Leidingnet', 'Beschadiging sprinklers', { status: 'afw', opmerking: 'Hal 2 laaddock 7: 3 sprinklers met verfnevel — direct vervangen' });
     zet(r, 'Reservesprinklers', 'Aantallen', { vereist: '24 (6 typen)', gemeten: '24' });
-    zet(r, '(Twee)wekelijkse', 'Manometers', { vereist: '—', gemeten: 'Afgelezen, conform' });
+    zet(r, '(Twee)wekelijkse', 'Manometers', { opmerking: 'Alle manometers afgelezen, conform' });
     ja(r.basisinfo, { 'Nul-opname op locatie': ['n.v.t.', ''] });
     ja(r.samenvatting, { 'Schuimvormend middel en schuimbijmenging in nominale staat': ['n.v.t.', ''], 'Watervoorziening in nominale staat': ['Nee', 'Accuset 2 dieselpomp onvoldoende (zie 7)'] });
     r.werkendeStaat = 'Ja'; r.brandSindsVorige = 'Nee';
@@ -476,10 +538,10 @@ function voorbeeldData() {
     const r = nieuw(KL[1], a, '(Twee)wekelijkse test en controle', M[1]);
     alles(r);
     zet(r, '', 'Pompkamer: temperatuur', { vereist: '≥ 4 °C', gemeten: '16 °C' });
-    zet(r, '', 'systeemdruk boven en onder', { vereist: 'Nat ≥ 5,0 / droog lucht 2,0 bar', gemeten: 'Nat 1: 8,9/5,1 · droog 1: 2,1/5,1 bar' });
+    zet(r, '', 'systeemdruk boven en onder', { vereist: '≥ 5,0 / 2,0', gemeten: '8,9/5,1 · 2,1/5,1', opmerking: 'Natte alarmklep 1 (boven/onder) · droge alarmklep 1 (lucht/water)' });
     zet(r, '', 'Persluchtvoorziening: functionele test', { vereist: '1,8 / 2,4 bar', gemeten: '1,8 / 2,4 bar' });
-    zet(r, '', 'Manometers', { vereist: '—', gemeten: 'Conform' });
-    zet(r, '', 'Gebouw: ruimtetemperatuur', { vereist: '≥ 4 °C', gemeten: '9 °C (parkeerkelder)' });
+    zet(r, '', 'Manometers', { opmerking: 'Afgelezen, conform' });
+    zet(r, '', 'Gebouw: ruimtetemperatuur', { vereist: '≥ 4', gemeten: '9', opmerking: 'Gemeten in de parkeerkelder' });
     zet(r, '', 'Drinkwaterleiding: capaciteitstest', { status: 'nvt', opmerking: 'Jaarlijks' });
     ja(r.basisinfo); ja(r.samenvatting, { 'Schuimvormend middel en schuimbijmenging in nominale staat': ['n.v.t.', ''] });
     r.werkendeStaat = 'Ja'; r.brandSindsVorige = 'Nee';
@@ -493,12 +555,12 @@ function voorbeeldData() {
     const a = afspraak(KL[2], -2, '08:00', '15:30', 'Jaarlijks onderhoud', M[2], 'Uitgevoerd', 'Jaarlijks onderhoud incl. droge en pre-action klep, antivries', 'Thermokleding meenemen.');
     const r = nieuw(KL[2], a, 'Jaarlijks onderhoud', M[2]);
     alles(r);
-    zet(r, 'Droge alarmklep 1,', 'Lage druk signalering', { status: 'afw', vereist: '1,4 bar', gemeten: 'Geen melding bij PAC', opmerking: 'Signalering lokaal OK, doormelding naar PAC faalt' });
+    zet(r, 'Droge alarmklep 1,', 'Lage druk signalering', { status: 'afw', vereist: '1,4', gemeten: '1,4', opmerking: 'Signalering lokaal OK, maar geen melding bij PAC (doormelding faalt)' });
     zet(r, 'Persluchtvoorziening', 'Lekkage van leidingen', { status: 'afw', opmerking: 'droge alarmklep 1: luchtlekkage 0,3 bar/uur, compressor slaat te vaak aan' });
     zet(r, 'Leidingnet', 'Vorstbeveiligingsmaatregelen', { status: 'afw', opmerking: 'Vriescel 2: ijsvorming rond leiding bij deurdoorvoer' });
     zet(r, 'Antivries', 'Beveiligingstemperatuur; gemeten waarde 1', { vereist: '≤ -30 °C', gemeten: '-31 °C' });
     zet(r, 'Antivries', 'Beveiligingstemperatuur; gemeten waarde 2', { vereist: '≤ -30 °C', gemeten: '-28 °C' });
-    zet(r, 'Antivries', 'Homogeniteit', { vereist: '≤ 25%', gemeten: '10%' });
+    zet(r, 'Antivries', 'Homogeniteit', { vereist: '≤ 25', gemeten: '10' });
     zet(r, 'Pre-action alarmklep 1,', 'Lage druk signalering', { vereist: '0,3 bar', gemeten: '0,3 bar' });
     zet(r, 'Dieselmotor', 'Het 100% debiet punt', { vereist: '5.000 l/min @ 9,0 bar', gemeten: '5.050 l/min @ 9,2 bar' });
     ja(r.basisinfo, { 'Nul-opname op locatie': ['Nee', ''] });
@@ -524,10 +586,10 @@ function voorbeeldData() {
     zet(r, 'Droge alarmklep 2,', 'Afsluiter in juiste operationele stand', { status: 'afw', opmerking: 'Sectieafsluiter onder droge alarmklep 2 GESLOTEN aangetroffen — direct geopend en geborgd' });
     zet(r, 'Droge alarmklep 2,', 'Test stand signalering', { status: 'afw', opmerking: 'Standbewaking defect: gesloten stand werd niet gesignaleerd' });
     zet(r, 'Droge alarmklep 1,', 'Werking getest door: Op nat geslagen', { vereist: '≤ 60 s', gemeten: '38 s' });
-    zet(r, 'Droge alarmklep 2,', 'Werking getest door: Op nat geslagen', { vereist: '≤ 60 s', gemeten: '44 s (na openen afsluiter)' });
+    zet(r, 'Droge alarmklep 2,', 'Werking getest door: Op nat geslagen', { vereist: '≤ 60', gemeten: '44', opmerking: 'Gemeten na openen van de afsluiter' });
     zet(r, 'Leidingnet', 'Beschadiging sprinklers', { status: 'afw', opmerking: 'Niveau -2 rijbaan B: 6 sprinklers beschadigd door aanrijding' });
     zet(r, 'Druktank', 'X-jaarlijkse controle op inwendige', { status: 'afw', opmerking: 'Lichte corrosie onderzijde, coating plaatselijk beschadigd' });
-    zet(r, 'Leidingnet', '1 x per 3 jaar controle op luchtdichtheid', { vereist: '≤ 0,1 bar/2h', gemeten: 'klep 1: 0,05 · klep 2: 0,07 bar/2h' });
+    zet(r, 'Leidingnet', '1 x per 3 jaar controle op luchtdichtheid', { gemeten: a.datum.split('-').reverse().join('-'), opmerking: 'Drukverlies klep 1: 0,05 · klep 2: 0,07 bar/2h (eis ≤ 0,1 bar/2h)' });
     zet(r, 'Drinkwateraansluiting', 'Meting bij nul opbrengst', { vereist: '≥ 4,0 bar', gemeten: '4,8 bar' });
     r.matrix.forEach(x => { if (x.jaren <= 3) { x.laatst = a.datum; x.volgende = addYears(a.datum, x.jaren); x.uitgevoerd = true; } });
     ja(r.basisinfo); ja(r.samenvatting, { 'Schuimvormend middel en schuimbijmenging in nominale staat': ['n.v.t.', ''], 'Het leidingnet en de alarmkleppen zijn in nominale staat': ['Nee', 'Afsluiter droge alarmklep 2 dicht aangetroffen, sprinklers beschadigd'] });
@@ -554,14 +616,17 @@ function voorbeeldData() {
     const r = nieuw(KL[4], a, 'Jaarlijks onderhoud', M[1]);
     let n = 0; r.checklist.forEach(s => s.items.forEach(i => { if (n++ < 70) i.status = 'ok'; }));
     zet(r, 'Bladdertank', 'De inhoud', { vereist: '2.000 l', gemeten: '1.980 l' });
-    zet(r, 'Bijmengtesten', 'gemeten concentratie', { vereist: '3% (3,0–3,9%)', gemeten: '' });
+    zet(r, 'Bijmengtesten', 'gemeten concentratie', { vereist: '3 (3,0–3,9)', gemeten: '' });
     r.onderaannemers = [{ bedrijf: 'FoamLab Nederland', werkzaamheden: 'Analyse schuimvormend middel (NEN-EN 1568)', datum: '', rapportnummer: 'volgt' }];
     r.referentie = 'WV-3391';
     a.rapportId = r.id; db.rapporten.push(r);
   }
+  // maateenheid staat achter het invulveld: eenheid uit voorbeeldwaarden halen
+  db.rapporten.forEach(r => r.checklist.forEach(s => s.items.forEach(i => { if (i.kenmerk && i.kenmerk !== 'datum') ['vereist', 'gemeten'].forEach(f => { let v = i[f] || ''; if (i.kenmerk === 'l/min · bar') v = v.replace(/ l\/min @ /, ' / ').replace(/ bar$/, ''); if (v.endsWith(' ' + i.kenmerk)) v = v.slice(0, -i.kenmerk.length - 1); i[f] = v; }); })));
   afspraak(KL[3], 5, '09:00', '12:00', 'Storing / reparatie', M[0], 'Gepland', 'Standbewaking droge alarmklep 2 vervangen + 6 sprinklers', 'Materialen besteld, levering dag van tevoren.');
   afspraak(KL[2], 9, '08:30', '13:00', 'Storing / reparatie', M[2], 'Gepland', 'Lekdetectie droog net droge alarmklep 1 + herstel doormelding', 'Samen met BMI-installateur.');
   afspraak(KL[1], 5, '10:00', '12:00', '(Twee)wekelijkse test en controle', M[1], 'Gepland', 'Tweewekelijkse test', '');
+  afspraak(KL[0], 20, '08:00', '12:00', 'Jaarlijks onderhoud dieselpompset', M[2], 'Bevestigd', 'Jaarlijks onderhoud dieselpompset (los van het sprinkleronderhoud)', 'Kies bij rapport maken alleen Dieselpompset 1.');
   afspraak(KL[0], 12, '13:00', '15:00', 'Offerte / opname', M[1], 'Bevestigd', 'Opname uitbreiding hal 4 (nieuwe stellingen)', '');
   afspraak(KL[4], 30, '07:30', '16:00', 'Inwendig leidingonderzoek', M[0], 'Gepland', 'Inwendig leidingonderzoek natte secties (Bijlage 4)', 'Onderzoeksplan versturen naar beheerder.');
   return db;
