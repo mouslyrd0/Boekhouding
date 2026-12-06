@@ -630,9 +630,9 @@ function viewRapport(id) {
     const jaarlijks = (S().onderhoudsTypen.find(t => t.naam === r.onderhoudsType)?.intervallen || '').includes('J');
     let nieuweVerval = '';
     if (ob && jaarlijks && !r.deelonderhoud) { const basis = r.vervaldatum && maandenVerschil(r.datum, r.vervaldatum) >= -2 ? r.vervaldatum : r.datum; nieuweVerval = addYears(basis, 1); }
-    if (!confirm(`Rapport ${r.nummer} afronden?\n\n• Status wordt Definitief\n• De uitgevoerde matrixtaken (Deel B) worden bijgewerkt bij het object\n• Het onderhoud wordt genoteerd in het logboek van het object${r.deelonderhoud ? '\n• Deelonderhoud: de vervaldatum van het object blijft ongewijzigd' : ''}${nieuweVerval ? `\n• Vervaldatum van het object wordt ${fmtD(nieuweVerval)} (TB 80 §7.2)` : ''}`)) return;
+    if (!confirm(`Rapport ${r.nummer} afronden?\n\n• Status wordt Definitief\n• De uitgevoerde matrixtaken (Deel B) worden bijgewerkt bij het object${r.deelonderhoud ? '\n• Deelonderhoud: de vervaldatum van het object blijft ongewijzigd' : ''}${nieuweVerval ? `\n• Vervaldatum van het object wordt ${fmtD(nieuweVerval)} (TB 80 §7.2)` : ''}`)) return;
     r.status = 'Definitief';
-    if (ob) { ob.matrix = ob.matrix || []; matrixTerug(ob.matrix, r.matrix); if (nieuweVerval) ob.vervaldatum = nieuweVerval; zorgLogboek(db, klantById(r.klantId), ob); logRapport(ob, r); }
+    if (ob) { ob.matrix = ob.matrix || []; matrixTerug(ob.matrix, r.matrix); if (nieuweVerval) ob.vervaldatum = nieuweVerval; }
     const a = db.afspraken.find(x => x.id === r.afspraakId); if (a) a.status = 'Uitgevoerd';
     save(); toast('Rapport afgerond'); viewRapport(id);
   });
@@ -835,7 +835,7 @@ function viewKlant(id) {
       <details style="margin-top:14px"><summary><b>Standaardteksten rapport</b> <span class="hint">(punt 3, 4 en 5 — worden in elk nieuw rapport overgenomen)</span></summary><div class="grid g2" style="margin-top:10px">
         ${field('3 Documenten waarvolgens aangelegd (PvE, UPD, inspectieplan…)', 'documenten', 'textarea', 'wide')}${field('4 Uitsluitingen', 'uitsluitingen', 'textarea', 'wide')}${field('5 Specifieke onderhoudsaandachtspunten', 'aandachtspunten', 'textarea', 'wide')}</div></details>
       <details style="margin-top:14px"><summary><b>Onderhoudsmatrix (Deel B)</b> <span class="hint">— ${(o.matrix || []).filter(x => x.volgende && x.volgende < todayIso()).length} taak/taken vervallen</span></summary><div class="mx" style="margin-top:10px"></div></details>
-      <div class="lb-strook"><div><b>Logboek &amp; installatiebeschikbaarheid (TB 80 §4.2)</b> <span class="hint bs"></span><div class="hint">${(o.beschikbaarheid || []).length} gebeurtenis(sen) · ${((o.logboek || {}).wekelijks || []).length} (twee)wekelijkse test(s) geregistreerd</div></div><span class="sp"></span><a class="btn ghost sm" href="#/logboek/${o.id}">Logboek openen</a><a class="btn ghost sm" href="#/logboekprint/${o.id}">Afdrukken</a></div>
+      <div class="lb-strook"><div><b>Papieren logboek (TB 80 Bijlage 1)</b> <span class="hint bs"></span><div class="hint">Voorblad en contactgegevens invullen, de registratiebladen leeg afdrukken voor de pompkamer.</div></div><span class="sp"></span><a class="btn ghost sm" href="#/logboek/${o.id}">Logboek openen</a><a class="btn ghost sm" href="#/logboekprint/${o.id}">Afdrukken</a></div>
       </div>`; }).join('');
     $$('[data-o]', app).forEach(el => {
       const o = k.objecten[+el.dataset.o];

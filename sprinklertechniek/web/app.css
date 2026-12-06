@@ -233,66 +233,102 @@ details.sj[open]{box-shadow:0 2px 10px rgba(60,0,0,.08)}
 .lb-strook .sp{flex:1}
 @media(max-width:900px){.lb-voor{grid-template-columns:1fr}}
 
-/* ===== Logboek — afdruk ===== */
-.lb-print{padding:20px 0}
-.lb-print > section{margin:0 auto 20px;box-shadow:0 4px 20px rgba(0,0,0,.3);background:#fff}
-.lb-doc{font-size:9.5pt}
-.lb-doc p{margin:4px 0 8px}
-.lb-land{width:297mm;min-height:210mm}
-.lb-paginakop{display:flex;justify-content:space-between;font-size:7.5pt;letter-spacing:.06em;text-transform:uppercase;color:#777;border-bottom:.5pt solid #bbb;padding-bottom:3px;margin-bottom:10px}
-.lb-kop{display:flex;gap:10px;align-items:baseline;font-size:12pt;font-weight:700;color:#222;border-bottom:1.5pt solid var(--primary);padding-bottom:3px;margin:18px 0 8px;break-after:avoid}
-.lb-kop span{color:var(--primary);min-width:28px}
-.lb-h{font-size:15pt;color:#222;margin:4px 0 8px;font-weight:700}
-.lb-inhoud{list-style:none;padding:0;margin:0 0 10px;columns:2;column-gap:12mm}
-.lb-inhoud > li{break-inside:avoid;margin-bottom:6px}
-.lb-inhoud ol{list-style:none;padding:0 0 0 14px;margin:2px 0}
-.lb-inhoud li li{padding:1px 0;border-bottom:.5pt dotted #ccc}
-.lb-klein{font-size:8pt;color:#555}
-.lb-invul{display:inline-block;min-width:50px;border-bottom:.5pt solid #333;text-align:center}
-.lb-adres{width:60%!important;margin-bottom:8px}
-.lb-adres td{border:none!important;border-bottom:.5pt dotted #aaa!important;padding:3px 4px!important}
-.lb-adres td:first-child{width:38%;color:#555}
-.lb-ct-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 10mm}
-.lb-ct{break-inside:avoid}
-.lb-ct th{background:none!important;border:none!important;border-bottom:1pt solid #333!important;padding:3px 0!important;color:#222!important;font-size:9.5pt}
-.lb-ct td{border:none!important;border-bottom:.5pt dotted #aaa!important;padding:3px 2px!important;height:15px}
-.lb-ct td:first-child{width:40%;color:#555;font-size:8.5pt}
-.lb-formkop{display:flex;gap:18mm;align-items:baseline;background:#e9e4e4;border:1pt solid #555;border-bottom:none;padding:5px 8px;font-size:10pt}
-.lb-form{font-size:8.5pt}
-.lb-form th{background:#e9e4e4!important;color:#222!important;border:1pt solid #555!important;font-weight:600;vertical-align:bottom;font-size:8pt}
-.lb-form td{border:.5pt solid #777!important;height:19px}
-.lb-tab td{height:17px}
-.lb-print td.r{text-align:right;white-space:nowrap}
-.lb-print tr.leeg td{height:20px}
-.lb-print tr.lb-rood td{color:#a3121b}
-.lb-totaal{width:55%!important;margin-top:-1px;font-size:8.5pt}
-.lb-totaal td{border:1pt solid #555!important;background:#f1eded}
-.lb-totaal td:last-child{width:22%;background:#fff;text-align:right;font-weight:700}
-.lb-voet{display:none}
+
+/* ===== Papieren logboek — afdruk (stoer / industrieel, huiskleuren) ===== */
+@font-face{font-family:'Barlow Condensed';font-weight:500;src:url(fonts/barlow-condensed-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Barlow Condensed';font-weight:600;src:url(fonts/barlow-condensed-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Barlow Condensed';font-weight:700;src:url(fonts/barlow-condensed-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Barlow Condensed';font-weight:800;src:url(fonts/barlow-condensed-latin-800-normal.woff2) format('woff2')}
+@font-face{font-family:'Barlow';font-weight:400;src:url(fonts/barlow-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Barlow';font-weight:500;src:url(fonts/barlow-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Barlow';font-weight:700;src:url(fonts/barlow-latin-700-normal.woff2) format('woff2')}
+.lbx{--zw:#1b1717;--cond:'Barlow Condensed','Arial Narrow',sans-serif;font-family:'Barlow',Arial,sans-serif;color:var(--zw);padding:20px 0}
+.lbx > section{background:#fff;margin:0 auto 20px;box-shadow:0 4px 20px rgba(0,0,0,.35);position:relative;overflow:hidden}
+.lbx-pag{width:210mm;min-height:297mm;padding:12mm 14mm 14mm;font-size:10pt;line-height:1.45}
+.lbx-land{width:297mm;min-height:210mm;padding:10mm 12mm 10mm}
+.lbx p{margin:0 0 3mm}
+.lbx-klein{font-size:8.5pt;color:#4a4242}
+/* kopbalk op elke pagina */
+.lbx-kop{display:flex;justify-content:space-between;align-items:center;background:var(--zw);color:#fff;font-family:var(--cond);font-weight:700;text-transform:uppercase;letter-spacing:.08em;font-size:9pt;padding:2mm 4mm;border-bottom:1.6mm solid var(--primary);margin-bottom:6mm}
+.lbx-kop span:last-child{color:#e9caca;font-weight:600}
+/* sectiekop: nummer in zwart blok + rode balk */
+.lbx-sectie{display:flex;align-items:stretch;margin:7mm 0 3.5mm;break-after:avoid}
+.lbx-sectie span{background:var(--zw);color:#fff;font-family:var(--cond);font-weight:800;font-size:15pt;padding:1mm 3.5mm;min-width:15mm;text-align:center}
+.lbx-sectie h2{flex:1;margin:0;background:var(--primary);color:#fff;font-family:var(--cond);font-weight:700;font-size:15pt;text-transform:uppercase;letter-spacing:.04em;padding:1mm 4mm}
+/* inhoud */
+.lbx-inhoud{border:1.2mm solid var(--zw);padding:4mm 6mm 5mm;margin-bottom:2mm}
+.lbx-inhoud-t{font-family:var(--cond);font-weight:800;font-size:26pt;text-transform:uppercase;line-height:1;margin-bottom:2mm;color:var(--primary)}
+.lbx-inhoud-k{font-family:var(--cond);font-weight:700;font-size:13pt;text-transform:uppercase;margin-top:3mm;border-bottom:.6mm solid var(--zw);padding-bottom:.5mm}
+.lbx-inhoud-k b{color:var(--primary);margin-right:2mm}
+.lbx-inhoud-r{display:flex;gap:4mm;padding:1.2mm 0;border-bottom:.2mm solid #cfc5c5;font-size:10pt}
+.lbx-inhoud-r span{font-family:var(--cond);font-weight:700;color:var(--primary);width:10mm}
+/* contactgegevens */
+.lbx-adres{display:grid;grid-template-columns:1fr 1fr;gap:4mm;margin-bottom:4mm}
+.lbx-adres div,.lbx-ct dl{margin:0}
+.lbx-adres span{display:block;font-family:var(--cond);font-weight:600;text-transform:uppercase;font-size:8pt;letter-spacing:.06em;color:var(--primary)}
+.lbx-adres b{display:block;border-bottom:.4mm solid var(--zw);padding:1mm 0;min-height:7mm;font-weight:500}
+.lbx-ct-grid{display:grid;grid-template-columns:1fr 1fr;gap:4mm 6mm}
+.lbx-ct{border:.5mm solid var(--zw);break-inside:avoid}
+.lbx-ct-t{background:var(--zw);color:#fff;font-family:var(--cond);font-weight:700;text-transform:uppercase;letter-spacing:.05em;font-size:11pt;padding:1mm 3mm}
+.lbx-ct dl{display:grid;grid-template-columns:31mm 1fr;font-size:9pt}
+.lbx-ct dt{font-family:var(--cond);font-weight:600;text-transform:uppercase;font-size:8pt;color:#6a5e5e;padding:1.6mm 2mm 1.2mm 3mm;border-bottom:.2mm solid #cfc5c5}
+.lbx-ct dd{margin:0;padding:1.2mm 2mm;border-bottom:.2mm solid #cfc5c5;min-height:6.5mm;font-weight:500}
+.lbx-ct dl > :nth-last-child(-n+2){border-bottom:none}
+.lbx-eis{display:flex;align-items:baseline;gap:2mm;font-family:var(--cond);font-weight:600;font-size:13pt;text-transform:uppercase;margin-bottom:3mm}
+.lbx-eis b{display:inline-block;min-width:22mm;text-align:center;border:.6mm solid var(--zw);padding:0 2mm;font-size:15pt;color:var(--primary)}
+.lbx-formule{border-left:2mm solid var(--primary);background:#f4efef;padding:2.5mm 4mm;font-size:8.5pt}
+.lbx-formule b{display:block;font-family:var(--cond);text-transform:uppercase;font-size:10pt;letter-spacing:.04em}
+/* invulformulieren */
+.lbx-formkop,.lbx-tabkop{display:flex;align-items:center;gap:8mm;background:var(--primary);color:#fff;font-family:var(--cond);font-weight:600;font-size:12pt;text-transform:uppercase;letter-spacing:.03em;padding:0 0 0 0;border:.6mm solid var(--zw);border-bottom:none}
+.lbx-formkop b,.lbx-tabkop b{font-weight:800;font-size:15pt;padding:1.2mm 3mm}
+.lbx-formkop i{display:inline-block;min-width:24mm;border-bottom:.3mm solid #fff;font-style:normal;text-align:center;font-weight:800}
+.lbx-nr{background:var(--zw);font-weight:800;font-size:15pt;padding:1.2mm 3.5mm;align-self:stretch;display:flex;align-items:center}
+.lbx-blad{margin-left:auto;background:var(--zw);padding:1.6mm 4mm;font-size:10pt;align-self:stretch;display:flex;align-items:center;gap:1.5mm}
+.lbx-blad b{padding:0!important;font-size:11pt!important}
+.lbx-form{width:100%;border-collapse:collapse;border:.6mm solid var(--zw);table-layout:fixed}
+.lbx-form th{background:var(--zw);color:#fff;font-family:var(--cond);font-weight:600;font-size:8.5pt;text-transform:uppercase;letter-spacing:.03em;line-height:1.15;text-align:left;vertical-align:bottom;padding:1.5mm 2mm;border-right:.2mm solid #5a5050}
+.lbx-form td{height:9.4mm;border:.25mm solid #8d8282;border-left-color:#bdb3b3;border-right-color:#bdb3b3}
+.lbx-form tbody tr:nth-child(even) td{background:#f7f2f2}
+.lbx-staand td{height:9.6mm}
+.lbx-totaal{width:62%;border-collapse:collapse;margin-top:-.6mm;border:.6mm solid var(--zw);font-size:9pt}
+.lbx-totaal td{border:.25mm solid #8d8282;padding:1.4mm 3mm;background:#efe8e8;font-weight:500}
+.lbx-totaal td:last-child{width:28%;background:#fff;text-align:center;font-family:var(--cond);font-weight:700;font-size:11pt}
+.lbx-totaal td.lbx-jn{color:#8a7f7f;font-weight:600;font-size:10pt}
 /* voorblad */
-.lb-cover{width:210mm;height:297mm;display:flex;flex-direction:column;overflow:hidden;color:#1d1a1a;position:relative}
-.lb-cover-foto{height:150mm;background:#3a2b2b;flex:none}
-.lb-cover-foto img{width:100%;height:100%;object-fit:cover;display:block}
-.lb-cover-tekst{flex:1;padding:14mm 18mm 12mm 18mm;display:flex;flex-direction:column;border-top:5mm solid var(--primary)}
-.lb-cover-label{font-size:10pt;letter-spacing:.32em;text-transform:uppercase;color:var(--primary);font-weight:700}
-.lb-cover h1{font-family:Georgia,'Times New Roman',serif;font-weight:400;font-size:34pt;line-height:1.05;margin:3mm 0 5mm;color:#1d1a1a}
-.lb-cover-obj{font-size:15pt;font-weight:700}
-.lb-cover-adres{font-size:11pt;color:#555;margin-top:1mm}
-.lb-cover-gegevens{margin-top:9mm;border-collapse:collapse;font-size:9.5pt;width:100%}
-.lb-cover-gegevens td{padding:2.2mm 0;border-bottom:.5pt solid #d6cccc;vertical-align:top}
-.lb-cover-gegevens td:first-child{width:32mm;color:#7a6d6d;text-transform:uppercase;font-size:7.5pt;letter-spacing:.12em;padding-top:2.8mm}
-.lb-cover-onder{margin-top:auto;display:flex;justify-content:space-between;align-items:flex-end;gap:10mm;font-size:8pt;color:#6b6060;line-height:1.5}
-.lb-cover-logo{display:flex;align-items:center;gap:6px;font-weight:800;font-size:12pt;color:var(--primary)}
-.lb-cover-logo img{max-height:16mm;max-width:60mm}
-.lb-cover-bron{position:absolute;right:4mm;top:144mm;font-size:6.5pt;color:rgba(255,255,255,.85);text-shadow:0 0 2px rgba(0,0,0,.6)}
+.lbx-cover{width:210mm;height:296mm;display:flex;flex-direction:column}
+.lbx-cover-foto{height:118mm;flex:none;background:var(--zw)}
+.lbx-cover-foto img{width:100%;height:100%;object-fit:cover;display:block;filter:contrast(1.05) saturate(.9)}
+.lbx-cover-foto.leeg{height:46mm;background:repeating-linear-gradient(135deg,#1b1717 0 7mm,#241e1e 7mm 14mm)}
+.lbx-cover-rood{background:var(--primary);color:#fff;padding:9mm 14mm 10mm;position:relative}
+.lbx-cover-titel{font-family:var(--cond);font-weight:800;font-size:92pt;line-height:.82;text-transform:uppercase;letter-spacing:-.01em}
+.lbx-cover-sub{font-family:var(--cond);font-weight:600;font-size:27pt;text-transform:uppercase;letter-spacing:.12em;margin-top:3mm;color:#f2dada}
+.lbx-cover-obj{font-family:var(--cond);font-weight:700;font-size:20pt;margin-top:8mm;border-top:.5mm solid rgba(255,255,255,.55);padding-top:4mm}
+.lbx-cover-adres{font-size:11pt;color:#f2dada;margin-top:.5mm}
+.lbx-streep{height:7mm;flex:none;background:repeating-linear-gradient(135deg,var(--zw) 0 6mm,var(--primary-d) 6mm 12mm)}
+.lbx-cover-onder{flex:1;display:flex;flex-direction:column;padding:8mm 14mm 9mm}
+.lbx-cover-grid{display:grid;grid-template-columns:1fr 1fr;gap:5mm 8mm}
+.lbx-cover-grid div{border-left:1.6mm solid var(--primary);padding-left:3mm;font-size:9.5pt;line-height:1.35}
+.lbx-cover-grid span{display:block;font-family:var(--cond);font-weight:700;text-transform:uppercase;font-size:9pt;letter-spacing:.08em;color:var(--primary)}
+.lbx-cover-grid b{display:block;font-weight:700;font-size:10.5pt}
+.lbx-cover-voet{margin-top:auto;display:flex;justify-content:space-between;align-items:flex-end;gap:10mm;border-top:1mm solid var(--zw);padding-top:3mm;font-size:8.5pt;color:#4a4242}
+.lbx-cover-voet b{font-family:var(--cond);font-weight:700;text-transform:uppercase;font-size:10.5pt;color:var(--zw);letter-spacing:.03em}
+.lbx-cover-logo{display:flex;align-items:center;gap:2mm;font-family:var(--cond);font-weight:800;font-size:17pt;text-transform:uppercase;color:var(--primary)}
+.lbx-cover-logo img{max-height:15mm;max-width:60mm}
+.lbx-cover-bron{position:absolute;right:3mm;top:113mm;font-size:6.5pt;color:rgba(255,255,255,.85)}
 @page lbcover{size:A4;margin:0}
-@page lbland{size:A4 landscape;margin:10mm 12mm 12mm;@bottom-right{content:"Pagina " counter(page) " van " counter(pages);font-size:8pt;color:#777}}
+@page lbstaand{size:A4;margin:0}
+@page lbland{size:A4 landscape;margin:0}
 @media print{
-  .lb-print{padding:0}
-  .lb-print > section{box-shadow:none;margin:0}
-  .lb-print > section + section{break-before:page}
-  .lb-cover{page:lbcover}
-  .lb-land{page:lbland;width:auto;min-height:0}
+  .lbx{padding:0}
+  #modal-root:empty{display:none}
+  .lbx > section{box-shadow:none;margin:0}
+  .lbx > section + section{break-before:page}
+  .lbx-cover{page:lbcover}
+  .lbx-pag{page:lbstaand;min-height:0;height:296mm}
+  .lbx-land{page:lbland;height:209mm}
 }
-.lb-cover-tekst:first-child{padding-top:70mm;border-top-width:12mm}
-.lb-cover-tekst:first-child h1{font-size:44pt}
+.lbx-inhoud-groot{padding:7mm 9mm 9mm;margin:4mm 0 10mm}
+.lbx-inhoud-groot .lbx-inhoud-t{font-size:40pt;margin-bottom:5mm}
+.lbx-inhoud-groot .lbx-inhoud-k{font-size:16pt;margin-top:6mm}
+.lbx-inhoud-groot .lbx-inhoud-r{font-size:12pt;padding:2.2mm 0}
+.lbx-pag .lbx-sectie:first-of-type{margin-top:0}

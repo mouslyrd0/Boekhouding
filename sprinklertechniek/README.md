@@ -26,6 +26,25 @@ Lokale webapplicatie (draait op `http://localhost:8080`) voor:
 - **Vaste normteksten**: de controleteksten (Deel C) en de componenten/taken van de onderhoudsmatrix (hoofdstuk 12)
   zijn in het rapport niet aanpasbaar; componenten beheer je bij de klant/het object.
 - **Maateenheid achter elke meting** (bar, °C, A, V, m, m³, l/min, MΩ, h, s, % …), ook in de PDF
+- **Papieren logboek per object** volgens TB 80-2025 **Bijlage 1 (model logboek)** (Klanten › object › *Logboek*).
+  In de app vul je alleen het voorblad (foto) en de object- en contactgegevens in; de rest wordt **leeg afgedrukt**
+  en op locatie met de hand ingevuld:
+  - voorblad met foto van de sprinklerruimte (eigen foto per object, standaardfoto via Instellingen › Bedrijf &
+    huisstijl, of het bestand `web/img/sprinklerruimte.jpg`)
+  - inhoud, 1.1 doel van het logboek, 1.2 object- en contactgegevens (eigenaar, gebruiker, beheerder + backup,
+    installatie- en onderhoudsbedrijf), 1.3 installatiebeschikbaarheid
+  - 2.1 logboekformulieren (liggend, met Tnb, Rnb, RTnb, totalen en 144-uurstoets), 2.2 (twee)wekelijkse test,
+    2.3 inspecties; het aantal bladen per formulier is instelbaar
+  - lettertype Barlow / Barlow Condensed (SIL Open Font License, meegeleverd in `web/fonts`).
+    Voorbeeld: `Voorbeeld-logboek.pdf`
+- **Vooraf bepalen wat je doet**: bij een nieuw rapport kies je het onderhoudstype (bv. *Jaarlijks onderhoud
+  sprinklerinstallatie (excl. pompsets)*, *Jaarlijks onderhoud dieselpompset*, *elektropompset*, *onderwaterpomp*,
+  *bronpomp*) en vink je de componenten van het object aan die je onderhoudt. Alleen die componenten krijgen een
+  registratieblad en matrixregels (*deelonderhoud*; de vervaldatum van het object schuift dan niet door).
+  Per onderhoudstype stel je in Instellingen › Keuzelijsten in welke registratiebladen erbij horen.
+- **Vaste normteksten**: de controleteksten (Deel C) en de componenten/taken van de onderhoudsmatrix (hoofdstuk 12)
+  zijn in het rapport niet aanpasbaar; componenten beheer je bij de klant/het object.
+- **Maateenheid achter elke meting** (bar, °C, A, V, m, m³, l/min, MΩ, h, s, % …), ook in de PDF
 - **Logboek per object** volgens TB 80-2025 **Bijlage 1 (model logboek)**, te bewerken en af te drukken
   (Klanten › object › *Logboek*):
   - voorblad met foto van de sprinklerruimte (eigen foto per object, of een standaardfoto via

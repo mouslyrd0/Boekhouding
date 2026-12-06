@@ -424,14 +424,6 @@ function zorgLogboek(db, k, o) {
   o.beschikbaarheid = (o.beschikbaarheid || []).map(e => Object.assign({ id: uid(), datum: '', begin: '', einde: '', uren: '', sprinklers: '', soort: 'Overig', omschrijving: '', door: '', rapportId: '' }, e));
   return o.logboek;
 }
-/* Logboekregel voor een afgerond rapport (TB 80 §7.8.2: het onderhoud wordt door de onderhouder in het logboek genoteerd) */
-function logRapport(o, r) {
-  if (!o || (o.beschikbaarheid || []).some(e => e.rapportId === r.id)) return;
-  const iv = r.onderhoudsType || '';
-  o.beschikbaarheid.push({ id: uid(), datum: r.datum, begin: '', einde: '', uren: '', sprinklers: '', soort: /wekelijks/i.test(iv) ? '(Twee)wekelijkse test' : 'Onderhoud', omschrijving: `${iv} uitgevoerd — rapport van onderhoud ${r.nummer}${(r.gebreken || []).filter(g => !g.hersteld).length ? ` (${r.gebreken.filter(g => !g.hersteld).length} open gebrek(en))` : ''}`, door: r.monteur || '', rapportId: r.id });
-  o.beschikbaarheid.sort((a, b) => (a.datum + a.begin).localeCompare(b.datum + b.begin));
-}
-
 /* ---------- 5 uitgebreide voorbeelden ---------- */
 function voorbeeldData() {
   const db = { versie: DATA_VERSIE, instellingen: standaardInstellingen(), sjabloon: standaardSjabloon(), matrixTaken: standaardMatrixTaken(), klanten: [], afspraken: [], rapporten: [] };
@@ -666,7 +658,6 @@ function voorbeeldData() {
   afspraak(KL[4], 30, '07:30', '16:00', 'Inwendig leidingonderzoek', M[0], 'Gepland', 'Inwendig leidingonderzoek natte secties (Bijlage 4)', 'Onderzoeksplan versturen naar beheerder.');
   // ---- logboeken vullen (TB 80 Bijlage 1) ----
   const LB = i => KL[i].objecten[0];
-  const ev = (i, dag, begin, einde, uren, sprinklers, soort, omschrijving, door) => LB(i).beschikbaarheid.push({ id: uid(), datum: D(dag), begin, einde, uren, sprinklers, soort, omschrijving, door, rapportId: '' });
   const C2 = (naam, telefoon, telefoonBuiten, email) => ({ naam, telefoon, telefoonBuiten, email });
   Object.assign(LB(0).logboek.contacten, { eigenaar: C2('Havenfonds Vastgoed B.V. — dhr. W. Kuipers', '073 - 610 20 30', '06-55443322', 'w.kuipers@havenfonds-voorbeeld.nl'), gebruiker: C2('LogiTrans Benelux B.V. — P. van Dijk', '0416 - 55 66 77', '06-12345678', 'facility@logitrans-voorbeeld.nl'), beheerderBackup: C2('R. Verbeek (teamleider TD)', '0416 - 55 66 80', '06-87654321', 'td@logitrans-voorbeeld.nl'), installateur: C2('Brabant Sprinkler Montage B.V.', '0411 - 22 33 44', '0411 - 22 33 00', 'service@bsm-voorbeeld.nl') });
   LB(0).beheerder.telefoonBuiten = '06-12345678';
@@ -674,35 +665,6 @@ function voorbeeldData() {
   Object.assign(LB(2).logboek.contacten, { beheerderBackup: C2('Ploegleider expeditie (dienst)', '050 - 345 67 80', '06-44556677', 'expeditie@koelhuisnoord-voorbeeld.nl'), installateur: C2('Noord Sprinkler Techniek', '050 - 123 45 00', '050 - 123 45 99', 'service@nst-voorbeeld.nl') });
   Object.assign(LB(3).logboek.contacten, { eigenaar: C2('Vastgoed Centrum Parkeren B.V.', '010 - 456 78 90', '06-45678901', 'beheer@centrumparkeren-voorbeeld.nl'), gebruiker: C2('Q-Park exploitatie (parkeerwachter)', '010 - 456 70 00', '010 - 456 70 00', 'kruisplein@parkeren-voorbeeld.nl'), installateur: C2('Rijnmond Sprinklers B.V.', '010 - 300 40 50', '010 - 300 40 59', 'service@rijnmondsprinklers-voorbeeld.nl') });
   Object.assign(LB(4).logboek.contacten, { beheerderBackup: C2('Bedrijfsbrandweer — ploegleider', '074 - 567 89 99', '074 - 567 89 99', 'bbw@kunststoftwente-voorbeeld.nl'), installateur: C2('Oost Brandbeveiliging B.V.', '053 - 480 90 00', '053 - 480 90 10', 'service@oostbb-voorbeeld.nl') });
-  // gebeurtenissen (2.1)
-  LB(0).beschikbaarheid.forEach(e => { e.soort = /onderhoud/i.test(e.omschrijving) ? 'Onderhoud' : 'Reparatie'; e.door = /onderhoud/i.test(e.omschrijving) ? M[0] : 'Brabant Sprinkler Montage'; e.begin = /onderhoud/i.test(e.omschrijving) ? '08:00' : '09:30'; e.einde = /onderhoud/i.test(e.omschrijving) ? '10:00' : '15:30'; });
-  ev(0, -140, '14:10', '14:25', 0.25, '', 'Brand / alarm', 'Loos brandalarm hal 2 door aanrijding sprinkler door heftruck; sprinkler vervangen, installatie direct weer in bedrijf', 'P. van Dijk');
-  ev(0, -60, '07:30', '07:45', '', '', '(Twee)wekelijkse test', 'Wekelijkse test pompsets en alarmkleppen door beheerder, geen bijzonderheden', 'P. van Dijk');
-  ev(1, -45, '10:00', '12:30', 2.5, 250, 'Buitenbedrijfstelling', 'Droge sectie parkeerkelder buiten bedrijf voor vervanging compressor-drukschakelaar (kennisgeving buitenbedrijfstelling getekend retour)', M[2]);
-  ev(1, -45, '12:30', '12:45', '', '', 'Reparatie', 'Drukschakelaar compressor vervangen, sectie weer op druk en in bedrijf', M[2]);
-  LB(2).beschikbaarheid.forEach(e => { e.soort = 'Storing'; e.begin = '18:00'; e.einde = '08:00'; e.door = 'A. el Amrani'; });
-  ev(2, -89, '08:00', '10:30', '', '', 'Reparatie', 'Compressor droge alarmklep 1 gereviseerd, net weer op luchtdruk', 'Noord Sprinkler Techniek');
-  ev(2, -2, '08:15', '15:00', 1.5, 1400, 'Onderhoud', 'Jaarlijks onderhoud; droge alarmklep 1 tijdens test op nat geslagen en weer drooggezet', M[2]);
-  LB(3).beschikbaarheid.forEach(e => { e.soort = 'Storing'; e.door = M[0]; e.omschrijving += ' — aangetroffen tijdens onderhoud, direct geopend en geborgd'; });
-  ev(3, -30, '07:00', '17:00', 8, 1400, 'Onderhoud', 'Jaarlijks + 3-jaarlijks onderhoud: revisie droge alarmkleppen 1 en 2 (per klep buiten bedrijf)', M[0]);
-  ev(4, -20, '06:00', '06:40', '', '', 'Inspectie', 'Controle bedrijfsbrandweer na onweer: geen bijzonderheden', 'Bedrijfsbrandweer');
-  // (twee)wekelijkse tests (2.3)
-  const wk = (i, n, stap, door, res) => { for (let j = n; j >= 1; j--) LB(i).logboek.wekelijks.push({ id: uid(), datum: D(-j * stap), door, resultaat: 'In orde', bijzonderheden: '' }); if (res) Object.assign(LB(i).logboek.wekelijks[LB(i).logboek.wekelijks.length - res[0]], res[1]); };
-  wk(0, 10, 7, 'P. van Dijk', [4, { resultaat: 'Afwijking', bijzonderheden: 'Dieselpomp startte pas bij 2e startpoging; gemeld aan onderhouder' }]);
-  wk(1, 6, 14, M[1]);
-  wk(2, 8, 7, 'A. el Amrani', [2, { resultaat: 'Afwijking', bijzonderheden: 'Luchtdruk droge alarmklep 1 te laag (1,2 bar), compressor bijgeschakeld' }]);
-  wk(3, 6, 14, 'R. Hendriks', [3, { resultaat: 'Afwijking', bijzonderheden: 'Stand sectieafsluiter niet gecontroleerd (sleutel kleppenruimte -3 niet beschikbaar)' }]);
-  wk(4, 8, 7, 'Bedrijfsbrandweer');
-  // externe rapportages (2.4), inspecties (2.5), onderbouwingen van afwijkingen (2.6)
-  LB(0).logboek.extern.push({ id: uid(), datum: D(-16), bedrijf: 'Pompservice Brabant B.V.', omschrijving: 'Onderhoud dieselmotor volgens fabrikant', rapportnummer: 'PSB-26-1187' });
-  LB(2).logboek.extern.push({ id: uid(), datum: D(-2), bedrijf: 'Noordpomp Service', omschrijving: 'Onderhoud dieselpompset', rapportnummer: 'NPS-4471' });
-  LB(4).logboek.extern.push({ id: uid(), datum: D(-200), bedrijf: 'FoamLab Nederland', omschrijving: 'Analyse schuimvormend middel (NEN-EN 1568)', rapportnummer: 'FL-25-0932' });
-  KL.forEach((k, i) => { const o = LB(i); o.logboek.inspecties.push({ id: uid(), datum: o.installatie.laatsteInspectie, instelling: o.installatie.inspectie, rapportnummer: 'FSS-' + o.installatie.certificaat.slice(4, 8) + '-' + String(1000 + i * 137), resultaat: i === 3 ? 'Met tekortkomingen' : 'Goedgekeurd', opmerking: i === 3 ? 'Hoogtebalk inrit niveau -2 ontbreekt; herinspectie niet nodig' : '' }); });
-  LB(0).logboek.afwijkingen.push({ id: uid(), datum: '2024-03-12', afwijking: 'Alarmbel (waterslagbel) hal 3 is losgekoppeld', onderbouwing: 'Alarm wordt via PAC en flitslichten hal 3 gegeven; door de brandweer geaccepteerd (brief d.d. 12-03-2024)', akkoord: 'Brandweer Midden- en West-Brabant' });
-  LB(1).logboek.afwijkingen.push({ id: uid(), datum: '2016-06-01', afwijking: 'In afwijking van het basisontwerp worden de liften bij brandalarm niet aangestuurd', onderbouwing: 'Bij oplevering akkoord bevonden door de brandweer (zie brief d.d. 01-06-2016)', akkoord: 'Veiligheidsregio Utrecht' });
-  LB(3).logboek.afwijkingen.push({ id: uid(), datum: D(-35), afwijking: 'Sectieafsluiter droge alarmklep 2 gesloten aangetroffen, tijdsduur onbekend (72 uur aangenomen)', onderbouwing: 'Tnb conservatief op 72 uur gesteld; verzekeraar geïnformeerd. Tnb > 144 h niet overschreden.', akkoord: 'R. Hendriks (beheerder)' });
-  // afgeronde rapporten in het logboek noteren
-  db.rapporten.filter(r => r.status === 'Definitief').forEach(r => logRapport(db.klanten.find(k => k.id === r.klantId).objecten[0], r));
   KL.forEach((k, i) => LB(i).beschikbaarheid.sort((a, b) => (a.datum + a.begin).localeCompare(b.datum + b.begin)));
   return db;
 }
