@@ -60,14 +60,24 @@ function viewLogboek(id) {
     <div class="lb-contacten">${CONTACTEN.map(contactVelden).join('')}</div></div>
 
   <div class="card"><h2>1.3 Afmelden en sturingen overbruggen</h2>
+    <div class="notice">Alles op deze kaart mag je digitaal invullen. Wat je leeg laat, wordt als lege regel afgedrukt, zodat het op locatie met de pen kan worden ingevuld.</div>
     <div class="grid g2">${field('Storingsnummer onderhoudsbedrijf', 'logboek.storingsnummer')}${field('Tekst onder het storingsnummer', 'logboek.storingTekst')}</div>
-    <p class="hint">De rest van deze pagina (posten om af te melden, OMS-nummers, sturingen die overbrugd moeten worden en het aantal uit te schakelen) wordt leeg afgedrukt en op locatie met de pen ingevuld.</p></div>
+    <h3 style="margin-top:12px">Meld de installatie af bij de onderstaande posten</h3><div id="afp"></div>
+    <h3 style="margin-top:12px">Via internet / hyperlink</h3><div id="afi"></div>
+    <h3 style="margin-top:12px">Overbrug de hieronder aangegeven sturingen</h3><div id="afs"></div>
+    <div class="grid g2" style="margin-top:10px">${field('Aantal uitschakelen (stuks)', 'logboek.afmelden.aantal')}</div>
+    ${field('Aanvullende informatie', 'logboek.afmelden.info', 'textarea', 'wide')}
+  </div>
 
   <div class="card"><h2>Gegevens voor het logboekformulier (2.1)</h2>
     <div class="grid">${field('Totaal aantal aangesloten sprinklers', 'installatie.aantalSprinklers', 'number')}${field('Minimaal vereiste systeembeschikbaarheid (%)', 'installatie.beschikbaarheidEis')}</div>
     <p class="hint">Deze waarden worden vooraf ingevuld op elk blad van het logboekformulier.</p></div>`;
 
   bind(app, o);
+  const af = lb.afmelden;
+  tableEditor($('#afp'), af.posten, [{ key: 'organisatie', label: 'Organisatie', w: '30%' }, { key: 'telefoon', label: 'Telefoon', w: '30%' }, { key: 'oms', label: 'OMS / aansluitnummer' }], { addLabel: 'Post', newRow: () => ({ organisatie: '', telefoon: '', oms: '' }) });
+  tableEditor($('#afi'), af.internet, [{ key: 'omschrijving', label: 'Omschrijving', w: '30%' }, { key: 'adres', label: 'Internetadres', w: '30%' }, { key: 'code', label: 'Wachtwoord en code' }], { addLabel: 'Internetregel', empty: 'Leeg: wordt met de pen ingevuld', newRow: () => ({ omschrijving: '', adres: '', code: '' }) });
+  tableEditor($('#afs'), af.sturingen, [{ key: 'tekst', label: 'Sturing die overbrugd moet worden' }], { move: true, addLabel: 'Sturing', empty: 'Leeg: wordt met de pen ingevuld', newRow: () => ({ tekst: '' }) });
   $('#lbfile').onchange = e => { const f = e.target.files[0]; if (!f) return; leesFoto(f, url => { lb.foto = url; save(); toast('Foto opgeslagen'); viewLogboek(id); }); };
   $('#lbstd') && ($('#lbstd').onclick = () => { lb.foto = ''; save(); viewLogboek(id); });
   save();
@@ -81,6 +91,9 @@ function viewLogboekPrint(id) {
   const lb = o.logboek, b = S().bedrijf, inst = o.installatie || {};
   const n = ui.lbBladen = Object.assign({ f21: 6, f22: 3, f23: 1 }, ui.lbBladen || {});
   const eis = String(inst.beschikbaarheidEis || '').trim();
+  const af = lb.afmelden;
+  /* ingevulde regels afdrukken en aanvullen met lege regels voor de pen (minimaal 'min' regels) */
+  const aanvul = (lijst, min) => { const vol = (lijst || []).filter(x => Object.values(x).some(v => String(v || '').trim())); return vol.concat(Array.from({ length: Math.max(0, min - vol.length) }, () => ({}))); };
   const foto = fotoVan(o);
   const rijen = (aantal, cols) => Array.from({ length: aantal }, () => `<tr>${'<td></td>'.repeat(cols)}</tr>`).join('');
   const kopbalk = `<div class="lbx-kop"><span>Logboek VBB-installatie</span><span>${esc(o.naam)}</span></div>`;
@@ -141,21 +154,18 @@ function viewLogboekPrint(id) {
     <table class="lbx-afm">
       <tr><th colspan="3" class="lbx-afm-t">Meld de installatie af bij de onderstaande posten</th></tr>
       <tr class="lbx-afm-k"><td style="width:34%">Organisatie</td><td style="width:33%">Telefoon</td><td>OMS / aansluitnummer</td></tr>
-      <tr><td class="lbx-afm-l">Brandweer</td><td></td><td></td></tr>
-      <tr><td class="lbx-afm-l">PAC</td><td></td><td></td></tr>
-      <tr><td></td><td></td><td></td></tr>
+      ${aanvul(af.posten, 3).map(x => `<tr><td class="lbx-afm-l">${esc(x.organisatie)}</td><td>${esc(x.telefoon)}</td><td>${esc(x.oms)}</td></tr>`).join('')}
       <tr class="lbx-afm-k"><td>Via internet / hyperlink</td><td>Internetadres</td><td>Wachtwoord en code</td></tr>
-      <tr><td></td><td></td><td></td></tr>
-      <tr><td></td><td></td><td></td></tr>
+      ${aanvul(af.internet, 2).map(x => `<tr><td>${esc(x.omschrijving)}</td><td>${esc(x.adres)}</td><td>${esc(x.code)}</td></tr>`).join('')}
     </table>
     <table class="lbx-afm">
       <tr><th colspan="3" class="lbx-afm-t">Overbrug de hieronder aangegeven sturingen</th></tr>
-      ${Array.from({ length: 7 }, () => '<tr><td colspan="3"></td></tr>').join('')}
-      <tr class="lbx-afm-aantal"><td style="width:34%">Aantal uitschakelen</td><td style="width:20%"></td><td>stuks</td></tr>
+      ${aanvul(af.sturingen, 7).map(x => `<tr><td colspan="3">${esc(x.tekst)}</td></tr>`).join('')}
+      <tr class="lbx-afm-aantal"><td style="width:34%">Aantal uitschakelen</td><td style="width:20%">${esc(af.aantal)}</td><td>stuks</td></tr>
     </table>
     <table class="lbx-afm">
       <tr><th colspan="3" class="lbx-afm-t">Aanvullende informatie</th></tr>
-      ${Array.from({ length: 3 }, () => '<tr><td colspan="3"></td></tr>').join('')}
+      ${aanvul(String(af.info || '').split('\n').filter(t => t.trim()).map(tekst => ({ tekst })), 3).map(x => `<tr><td colspan="3">${esc(x.tekst)}</td></tr>`).join('')}
     </table>
   </section>`;
 

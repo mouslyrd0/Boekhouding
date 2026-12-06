@@ -402,10 +402,17 @@ function maakRapport(db, { klantId, objectId, afspraakId, type, datum, monteur, 
    Gebeurtenissen (2.1 logboekformulier) staan in obj.beschikbaarheid, zodat ze ook de
    installatiebeschikbaarheid (§4.2) bepalen. De rest van het logboek staat in obj.logboek. */
 const LEEG_CONTACT = () => ({ naam: '', telefoon: '', telefoonBuiten: '', email: '' });
+/* 1.3 Afmelden en sturingen overbruggen: wat hier leeg blijft, wordt als lege regel afgedrukt (invullen met pen) */
+function nieuwAfmelden() {
+  return {
+    posten: [{ organisatie: 'Brandweer', telefoon: '', oms: '' }, { organisatie: 'PAC', telefoon: '', oms: '' }, { organisatie: '', telefoon: '', oms: '' }],
+    internet: [], sturingen: [], aantal: '', info: ''
+  };
+}
 function nieuwLogboek(db, k, o) {
   const b = db.instellingen.bedrijf;
   return {
-    foto: '', fotoBron: '', storingsnummer: b.telefoon, storingTekst: 'Na kantoortijd wordt u automatisch doorverbonden met de dienstdoende servicemonteur.',
+    foto: '', fotoBron: '', storingsnummer: b.telefoon, afmelden: nieuwAfmelden(), storingTekst: 'Na kantoortijd wordt u automatisch doorverbonden met de dienstdoende servicemonteur.',
     contacten: {
       eigenaar: { naam: k ? k.naam : '', telefoon: k ? k.telefoon || '' : '', telefoonBuiten: '', email: k ? k.email || '' : '' },
       gebruiker: { naam: k ? k.naam : '', telefoon: k ? k.telefoon || '' : '', telefoonBuiten: '', email: k ? k.email || '' : '' },
@@ -419,6 +426,7 @@ function nieuwLogboek(db, k, o) {
 function zorgLogboek(db, k, o) {
   o.logboek = Object.assign(nieuwLogboek(db, k, o), o.logboek || {});
   ['wekelijks', 'extern', 'inspecties', 'afwijkingen'].forEach(x => { o.logboek[x] = o.logboek[x] || []; });
+  o.logboek.afmelden = Object.assign(nieuwAfmelden(), o.logboek.afmelden || {});
   ['eigenaar', 'gebruiker', 'beheerderBackup', 'installateur', 'onderhouder'].forEach(x => { o.logboek.contacten[x] = Object.assign(LEEG_CONTACT(), o.logboek.contacten[x] || {}); });
   o.beheerder = Object.assign({ naam: '', telefoon: '', telefoonBuiten: '', email: '' }, o.beheerder || {});
   o.beschikbaarheid = (o.beschikbaarheid || []).map(e => Object.assign({ id: uid(), datum: '', begin: '', einde: '', uren: '', sprinklers: '', soort: 'Overig', omschrijving: '', door: '', rapportId: '' }, e));
@@ -665,6 +673,12 @@ function voorbeeldData() {
   Object.assign(LB(2).logboek.contacten, { beheerderBackup: C2('Ploegleider expeditie (dienst)', '050 - 345 67 80', '06-44556677', 'expeditie@koelhuisnoord-voorbeeld.nl'), installateur: C2('Noord Sprinkler Techniek', '050 - 123 45 00', '050 - 123 45 99', 'service@nst-voorbeeld.nl') });
   Object.assign(LB(3).logboek.contacten, { eigenaar: C2('Vastgoed Centrum Parkeren B.V.', '010 - 456 78 90', '06-45678901', 'beheer@centrumparkeren-voorbeeld.nl'), gebruiker: C2('Q-Park exploitatie (parkeerwachter)', '010 - 456 70 00', '010 - 456 70 00', 'kruisplein@parkeren-voorbeeld.nl'), installateur: C2('Rijnmond Sprinklers B.V.', '010 - 300 40 50', '010 - 300 40 59', 'service@rijnmondsprinklers-voorbeeld.nl') });
   Object.assign(LB(4).logboek.contacten, { beheerderBackup: C2('Bedrijfsbrandweer — ploegleider', '074 - 567 89 99', '074 - 567 89 99', 'bbw@kunststoftwente-voorbeeld.nl'), installateur: C2('Oost Brandbeveiliging B.V.', '053 - 480 90 00', '053 - 480 90 10', 'service@oostbb-voorbeeld.nl') });
+  Object.assign(LB(0).logboek.afmelden, {
+    posten: [{ organisatie: 'Brandweer', telefoon: '088 - 356 00 00 (meldkamer)', oms: '' }, { organisatie: 'PAC', telefoon: '0800 - 022 33 44', oms: 'Aansluitnr. 401-77821' }, { organisatie: '', telefoon: '', oms: '' }],
+    internet: [{ omschrijving: 'Portaal PAC (testmelding)', adres: 'pac-portaal-voorbeeld.nl', code: 'Code bij beheerder' }],
+    sturingen: [{ tekst: 'Doormelding brand en storing naar PAC (testmode aanvragen)' }, { tekst: 'Alarmbel en flitslichten hal 1 t/m 3' }, { tekst: 'Roldeuren expeditie (dichtsturing bij brandalarm)' }, { tekst: 'Afschakeling luchtbehandeling kantoor' }],
+    aantal: '4', info: ''
+  });
   KL.forEach((k, i) => LB(i).beschikbaarheid.sort((a, b) => (a.datum + a.begin).localeCompare(b.datum + b.begin)));
   return db;
 }

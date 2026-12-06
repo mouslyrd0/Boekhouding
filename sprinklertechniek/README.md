@@ -32,8 +32,9 @@ Lokale webapplicatie (draait op `http://localhost:8080`) voor:
   - voorblad met foto van de sprinklerruimte (eigen foto per object, standaardfoto via Instellingen › Bedrijf &
     huisstijl, of het bestand `web/img/sprinklerruimte.jpg`)
   - inhoud, 1.1 doel van het logboek, 1.2 object- en contactgegevens (eigenaar, gebruiker, beheerder + backup,
-    installatie- en onderhoudsbedrijf), 1.3 afmelden en sturingen overbruggen (storingsnummer
-    ingevuld; posten, OMS-nummers, te overbruggen sturingen en aantal uit te schakelen met de pen)
+    installatie- en onderhoudsbedrijf), 1.3 afmelden en sturingen overbruggen (storingsnummer,
+    posten, OMS-nummers, internet, te overbruggen sturingen, aantal uitschakelen: digitaal invullen mag, wat leeg
+    blijft wordt als lege regel afgedrukt voor de pen)
   - 2.1 logboekformulieren (liggend, met Tnb, Rnb, RTnb, totalen en 144-uurstoets), 2.2 (twee)wekelijkse test,
     2.3 inspecties; het aantal bladen per formulier is instelbaar
   - lettertype Barlow / Barlow Condensed (SIL Open Font License, meegeleverd in `web/fonts`).
