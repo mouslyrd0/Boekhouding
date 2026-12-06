@@ -79,7 +79,7 @@ function migrate() {
   for (const k in def.rapport) if (db.instellingen.rapport[k] === undefined) db.instellingen.rapport[k] = def.rapport[k];
   db.sjabloon = db.sjabloon || standaardSjabloon();
   db.matrixTaken = db.matrixTaken || standaardMatrixTaken();
-  db.klanten.forEach(k => (k.objecten || []).forEach(o => { o.eenheden = o.eenheden || []; }));
+  db.klanten.forEach(k => (k.objecten || []).forEach(o => { o.eenheden = o.eenheden || []; zorgLogboek(db, k, o); }));
   (db.rapporten || []).forEach(r => { r.eenheden = r.eenheden || []; });
   db.versie = DATA_VERSIE;
   ['klanten', 'afspraken', 'rapporten'].forEach(k => db[k] = db[k] || []);
@@ -223,10 +223,10 @@ function logoSVG(col, size = 26) {
 window.addEventListener('hashchange', render);
 function render() {
   const [, view = 'dashboard', id] = location.hash.split('/');
-  document.body.classList.toggle('printmode', view === 'print');
-  $$('nav a').forEach(a => a.classList.toggle('active', a.dataset.nav === view || (view === 'rapport' && a.dataset.nav === 'rapporten') || (view === 'klant' && a.dataset.nav === 'klanten')));
+  document.body.classList.toggle('printmode', view === 'print' || view === 'logboekprint');
+  $$('nav a').forEach(a => a.classList.toggle('active', a.dataset.nav === view || (view === 'rapport' && a.dataset.nav === 'rapporten') || ((view === 'klant' || view === 'logboek') && a.dataset.nav === 'klanten')));
   window.scrollTo(0, 0);
-  ({ dashboard: viewDashboard, planning: viewPlanning, rapporten: viewRapporten, rapport: viewRapport, klanten: viewKlanten, klant: viewKlant, instellingen: viewInstellingen, print: viewPrint }[view] || viewDashboard)(id);
+  ({ dashboard: viewDashboard, planning: viewPlanning, rapporten: viewRapporten, rapport: viewRapport, klanten: viewKlanten, klant: viewKlant, instellingen: viewInstellingen, print: viewPrint, logboek: viewLogboek, logboekprint: viewLogboekPrint }[view] || viewDashboard)(id);
 }
 
 /* ================= OVERZICHT ================= */
@@ -630,9 +630,9 @@ function viewRapport(id) {
     const jaarlijks = (S().onderhoudsTypen.find(t => t.naam === r.onderhoudsType)?.intervallen || '').includes('J');
     let nieuweVerval = '';
     if (ob && jaarlijks && !r.deelonderhoud) { const basis = r.vervaldatum && maandenVerschil(r.datum, r.vervaldatum) >= -2 ? r.vervaldatum : r.datum; nieuweVerval = addYears(basis, 1); }
-    if (!confirm(`Rapport ${r.nummer} afronden?\n\n• Status wordt Definitief\n• De uitgevoerde matrixtaken (Deel B) worden bijgewerkt bij het object${r.deelonderhoud ? '\n• Deelonderhoud: de vervaldatum van het object blijft ongewijzigd' : ''}${nieuweVerval ? `\n• Vervaldatum van het object wordt ${fmtD(nieuweVerval)} (TB 80 §7.2)` : ''}`)) return;
+    if (!confirm(`Rapport ${r.nummer} afronden?\n\n• Status wordt Definitief\n• De uitgevoerde matrixtaken (Deel B) worden bijgewerkt bij het object\n• Het onderhoud wordt genoteerd in het logboek van het object${r.deelonderhoud ? '\n• Deelonderhoud: de vervaldatum van het object blijft ongewijzigd' : ''}${nieuweVerval ? `\n• Vervaldatum van het object wordt ${fmtD(nieuweVerval)} (TB 80 §7.2)` : ''}`)) return;
     r.status = 'Definitief';
-    if (ob) { ob.matrix = ob.matrix || []; matrixTerug(ob.matrix, r.matrix); if (nieuweVerval) ob.vervaldatum = nieuweVerval; }
+    if (ob) { ob.matrix = ob.matrix || []; matrixTerug(ob.matrix, r.matrix); if (nieuweVerval) ob.vervaldatum = nieuweVerval; zorgLogboek(db, klantById(r.klantId), ob); logRapport(ob, r); }
     const a = db.afspraken.find(x => x.id === r.afspraakId); if (a) a.status = 'Uitgevoerd';
     save(); toast('Rapport afgerond'); viewRapport(id);
   });
@@ -826,7 +826,7 @@ function viewKlant(id) {
   bind(app.querySelector('.card'), k, p => { if (p === 'naam') $('h1', app).textContent = k.naam; });
   const jaar = new Date().getFullYear();
   const drawObjs = () => {
-    $('#objs').innerHTML = k.objecten.map((o, i) => { const vs = vervalStatus(todayIso(), o.vervaldatum); if (vs.cls === 'info') { vs.cls = 'ok'; vs.txt = 'Op schema'; } return `<div class="card" data-o="${i}"><h2>Object ${i + 1}: <span class="on">${esc(o.naam)}</span><span class="sp"></span><button class="btn danger sm" data-odel>Object verwijderen</button></h2>
+    $('#objs').innerHTML = k.objecten.map((o, i) => { const vs = vervalStatus(todayIso(), o.vervaldatum); if (vs.cls === 'info') { vs.cls = 'ok'; vs.txt = 'Op schema'; } return `<div class="card" data-o="${i}"><h2>Object ${i + 1}: <span class="on">${esc(o.naam)}</span><span class="sp"></span><a class="btn sm" href="#/logboek/${o.id}">Logboek</a><button class="btn danger sm" data-odel>Object verwijderen</button></h2>
       <div class="grid">${field('Objectnaam', 'naam')}${field('Adres', 'adres')}${field('Plaats', 'plaats')}
         ${field('Vervaldatum jaarlijks onderhoud (TB 80 §7.2)', 'vervaldatum', 'date')}<label class="f">Status vervaldatum<div style="padding-top:7px"><span class="badge ${vs.cls}">${esc(vs.txt)}</span></div></label></div>
       <h3 style="margin-top:14px">Beheerder</h3><div class="grid">${field('Naam', 'beheerder.naam')}${field('Telefoon', 'beheerder.telefoon')}${field('E-mail', 'beheerder.email')}</div>
@@ -835,7 +835,7 @@ function viewKlant(id) {
       <details style="margin-top:14px"><summary><b>Standaardteksten rapport</b> <span class="hint">(punt 3, 4 en 5 — worden in elk nieuw rapport overgenomen)</span></summary><div class="grid g2" style="margin-top:10px">
         ${field('3 Documenten waarvolgens aangelegd (PvE, UPD, inspectieplan…)', 'documenten', 'textarea', 'wide')}${field('4 Uitsluitingen', 'uitsluitingen', 'textarea', 'wide')}${field('5 Specifieke onderhoudsaandachtspunten', 'aandachtspunten', 'textarea', 'wide')}</div></details>
       <details style="margin-top:14px"><summary><b>Onderhoudsmatrix (Deel B)</b> <span class="hint">— ${(o.matrix || []).filter(x => x.volgende && x.volgende < todayIso()).length} taak/taken vervallen</span></summary><div class="mx" style="margin-top:10px"></div></details>
-      <details style="margin-top:14px"><summary><b>Installatiebeschikbaarheid (TB 80 §4.2)</b> <span class="hint bs"></span></summary><div style="margin-top:10px"><p class="hint">Registreer per gebeurtenis de tijd (Tnb, uren) en het aantal uitgevallen sprinklers. Rnb = uitgevallen / totaal aantal sprinklers; beschikbaarheid = (8760 − Σ Rnb×Tnb) / 8760 × 100%.</p><div class="bt"></div></div></details>
+      <div class="lb-strook"><div><b>Logboek &amp; installatiebeschikbaarheid (TB 80 §4.2)</b> <span class="hint bs"></span><div class="hint">${(o.beschikbaarheid || []).length} gebeurtenis(sen) · ${((o.logboek || {}).wekelijks || []).length} (twee)wekelijkse test(s) geregistreerd</div></div><span class="sp"></span><a class="btn ghost sm" href="#/logboek/${o.id}">Logboek openen</a><a class="btn ghost sm" href="#/logboekprint/${o.id}">Afdrukken</a></div>
       </div>`; }).join('');
     $$('[data-o]', app).forEach(el => {
       const o = k.objecten[+el.dataset.o];
@@ -847,7 +847,6 @@ function viewKlant(id) {
       const mxE = tableEditor($('.mx', el), o.matrix, [{ key: 'component', label: 'Component', type: 'ro', w: '270px' }, { key: 'taak', label: 'Taak', type: 'ro' }, { key: 'jaren', label: 'Freq. (jaar)', type: 'number', w: '80px' }, { key: 'laatst', label: 'Laatst', type: 'date', w: '150px' }, { key: 'volgende', label: 'Uiterlijk volgende', type: 'date', w: '150px' }],
         { fixed: true, empty: 'Geen meerjaarlijkse taken — voeg componenten toe', extraButtons: '<button class="btn sm ghost" data-mxs>↻ Opbouwen uit sjabloon</button>', rowClass: x => x.volgende && x.volgende < todayIso() ? 'rowbad' : '', onChange: (x, key) => { if (!x) return; if (key === 'laatst' || key === 'jaren') { x.volgende = addYears(x.laatst, Number(x.jaren)); save(); return true; } } });
       $('[data-mxs]', el).onclick = () => { if (confirm('Matrix bijwerken uit het sjabloon op basis van de componenten? Ingevulde data blijven behouden.')) { o.matrix = syncMatrix(db, o.matrix, o.eenheden); save(); drawObjs(); } };
-      tableEditor($('.bt', el), o.beschikbaarheid, [{ key: 'datum', label: 'Datum', type: 'date', w: '150px' }, { key: 'omschrijving', label: 'Gebeurtenis (storing, onderhoud, aanpassing)' }, { key: 'uren', label: 'Tnb (uren)', type: 'number', w: '100px' }, { key: 'sprinklers', label: 'Uitgevallen sprinklers', type: 'number', w: '150px' }], { addLabel: 'Gebeurtenis', onChange: bsTxt, newRow: () => ({ datum: todayIso(), omschrijving: '', uren: '', sprinklers: '' }) });
       bsTxt();
       $('[data-odel]', el).onclick = () => { if (!confirmDel('Object "' + o.naam + '" verwijderen?')) return; k.objecten.splice(+el.dataset.o, 1); save(); drawObjs(); };
     });
@@ -892,11 +891,15 @@ function viewInstellingen() {
         <label class="f">Huisstijlkleur<div class="btn-row"><input type="color" data-f="kleur"><button class="btn sm ghost" id="rk">Standaard donkerrood</button></div></label>
         <label class="f">Logo (PNG/JPG/SVG, op rapporten en in het menu)<input type="file" accept="image/*" id="logo"></label>
         <div>${s.bedrijf.logo ? `<img src="${s.bedrijf.logo}" style="max-height:60px;border:1px solid var(--line);border-radius:6px;padding:4px"><br><button class="btn sm danger" id="dl" style="margin-top:6px">Logo verwijderen</button>` : '<span class="hint">Geen logo — er wordt een standaard beeldmerk gebruikt.</span>'}</div>
+        <label class="f">Standaard voorbladfoto logboek <span class="hint">(als een object geen eigen foto heeft)</span><input type="file" accept="image/*" id="lbf"></label>
+        <div>${s.logboekFoto ? `<img src="${s.logboekFoto}" style="max-height:90px;border:1px solid var(--line);border-radius:6px"><br><button class="btn sm danger" id="dlbf" style="margin-top:6px">Foto verwijderen</button>` : '<span class="hint">Geen eigen standaardfoto — de meegeleverde foto wordt gebruikt (indien aanwezig).</span>'}</div>
       </div></div>`;
     bind(t, s, () => applyTheme());
     $('#rk').onclick = () => { s.kleur = '#8b1a1a'; save(); applyTheme(); viewInstellingen(); };
     $('#logo').onchange = e => { const f = e.target.files[0]; if (!f) return; const rd = new FileReader(); rd.onload = () => { s.bedrijf.logo = rd.result; save(); applyTheme(); viewInstellingen(); }; rd.readAsDataURL(f); };
     if ($('#dl')) $('#dl').onclick = () => { s.bedrijf.logo = ''; save(); applyTheme(); viewInstellingen(); };
+    $('#lbf').onchange = e => { const f = e.target.files[0]; if (!f) return; leesFoto(f, url => { s.logboekFoto = url; save(); viewInstellingen(); }); };
+    if ($('#dlbf')) $('#dlbf').onclick = () => { s.logboekFoto = ''; save(); viewInstellingen(); };
   }
   if (ui.instTab === 'rapport') {
     t.innerHTML = `<div class="card"><h2>Rapport van Onderhoud</h2><div class="grid g2">

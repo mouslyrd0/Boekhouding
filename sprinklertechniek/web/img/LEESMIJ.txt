@@ -1,0 +1,8 @@
+Standaard voorbladfoto voor het logboek
+=======================================
+Zet hier een foto neer met de naam  sprinklerruimte.jpg  (liggend formaat, bv. 1600 x 1200 px).
+Die wordt gebruikt op het voorblad van elk logboek waarvoor geen eigen foto is gekozen.
+
+Makkelijker: kies de foto in de app via
+  - Instellingen > Bedrijf & huisstijl > "Standaard voorbladfoto logboek"  (voor alle objecten), of
+  - Klanten > object > Logboek > Voorblad > "Eigen foto kiezen..."         (alleen dit object).

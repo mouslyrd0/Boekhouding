@@ -26,6 +26,18 @@ Lokale webapplicatie (draait op `http://localhost:8080`) voor:
 - **Vaste normteksten**: de controleteksten (Deel C) en de componenten/taken van de onderhoudsmatrix (hoofdstuk 12)
   zijn in het rapport niet aanpasbaar; componenten beheer je bij de klant/het object.
 - **Maateenheid achter elke meting** (bar, °C, A, V, m, m³, l/min, MΩ, h, s, % …), ook in de PDF
+- **Logboek per object** volgens TB 80-2025 **Bijlage 1 (model logboek)**, te bewerken en af te drukken
+  (Klanten › object › *Logboek*):
+  - voorblad met foto van de sprinklerruimte (eigen foto per object, of een standaardfoto via
+    Instellingen › Bedrijf & huisstijl, of het bestand `web/img/sprinklerruimte.jpg`)
+  - 1.1 doel, 1.2 object- en contactgegevens (eigenaar, gebruiker, beheerder + backup, installatie- en
+    onderhoudsbedrijf, met telefoon buiten werktijd), 1.3 installatiebeschikbaarheid
+  - 2.1 logboekformulier (liggend) met datum, tijd begin/einde, Tnb, sprinklers buiten bedrijf, Rnb, RTnb,
+    omschrijving, totaal niet beschikbaar, geregistreerde en vereiste beschikbaarheid en de 144-uurstoets
+  - 2.2 componenten en onderhoudsmatrix, 2.3 (twee)wekelijkse tests, 2.4 rapportages van onderhoud
+    (automatisch uit de app + derden), 2.5 inspecties, 2.6 onderbouwingen van afwijkingen
+  - afgeronde rapporten worden automatisch in het logboek genoteerd (TB 80 §7.8.2); optioneel lege regels
+    om met de hand verder in te vullen. Voorbeeld: `Voorbeeld-logboek.pdf`
 - **Vervaldatum-bewaking** (TB 80 §7.2): waarschuwing bij onderhoud meer dan 2 maanden na de vervaldatum;
   bij "Afronden" schuift de vervaldatum door en wordt de matrix bij het object opgeslagen
 - **Installatiebeschikbaarheid** (TB 80 §4.2) per object berekend uit de geregistreerde gebeurtenissen
